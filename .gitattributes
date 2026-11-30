@@ -1,0 +1,5 @@
+* text=auto
+*.bat text eol=crlf
+# Datos originales tal como se descargaron (sin conversión de fin de línea)
+datos/originales/** -text
+*.db -text

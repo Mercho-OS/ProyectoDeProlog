@@ -1,0 +1,95 @@
+:- encoding(utf8).
+/*  test_reglas.pl
+    ----------------------------------------------------------------------
+    Pruebas unitarias (plunit) de los predicados principales.
+
+    Ejecutar:   swipl -g run_tests -t halt pruebas/test_reglas.pl
+*/
+
+:- use_module(library(plunit)).
+:- prolog_load_context(directory, Dir),
+   atom_concat(Dir, '/../prolog/cargar', Cargar),
+   ensure_loaded(Cargar).
+
+%  Las pruebas usan una memoria temporal para no tocar aprendido.db.
+memoria_de_prueba :-
+    db_detach,
+    tmp_file(pd5_test, Archivo),
+    db_attach(Archivo, []),
+    olvidar_todo.
+
+:- begin_tests(jerarquias, [setup(memoria_de_prueba)]).
+
+test(se_agrega_en_transitivo) :-
+    se_agrega_en(dia, anio).
+test(no_baja_de_nivel, [fail]) :-
+    se_agrega_en(anio, dia).
+test(multidireccional_hacia_arriba, all(X == [mes, anio])) :-
+    se_agrega_en(dia, X).
+test(multidireccional_hacia_abajo, set(X == [canton, provincia])) :-
+    se_agrega_en(X, pais).
+test(camino, [true(C == [canton, provincia, pais])]) :-
+    camino(canton, pais, C).
+test(pertenece_a_datos_reales) :-
+    pertenece_a(cuenca, ecuador).
+test(cantones_de_canar, [true(N == 7)]) :-
+    aggregate_all(count, (miembro(canton, C), pertenece_a(C, canar)), N).
+
+:- end_tests(jerarquias).
+
+:- begin_tests(decision, [setup(memoria_de_prueba)]).
+
+test(ejemplo_del_enunciado_si, [true(V == si)]) :-
+    evaluar([tiempo-dia, geografia-canton], [ventas-suma],
+            [tiempo-mes, geografia-provincia], [ventas-suma], V, _).
+test(ejemplo_del_enunciado_no, [true(V-M == no-no(falta_dimension(producto)))]) :-
+    evaluar([tiempo-dia, geografia-canton], [ventas-suma],
+            [producto-producto], [ventas-suma], V, [M|_]).
+test(promedio_no_se_reagrega, [true(V == no)]) :-
+    evaluar([tiempo-mes, geografia-canton], [ventas-promedio],
+            [geografia-provincia], [ventas-promedio], V, Motivos),
+    memberchk(no(no_reagregable(ventas, promedio)), Motivos).
+test(promedio_mismo_nivel_si, [true(V == si)]) :-
+    evaluar([tiempo-mes, geografia-canton], [ventas-promedio],
+            [geografia-canton, tiempo-mes], [ventas-promedio], V, _).
+test(mejor_resumen, [true(R == r3)]) :-
+    mejor_resumen([geografia-pais], [ventas-suma], R).
+test(linea_base_solo_exacto, [true(V == no)]) :-
+    linea_base([tiempo-mes, geografia-canton], [ventas-suma],
+               [tiempo-mes, geografia-provincia], [ventas-suma], V).
+
+:- end_tests(decision).
+
+:- begin_tests(parser).
+
+test(pregunta_con_tildes, [true(D-M == [tiempo-mes, geografia-provincia]-[ventas-suma])]) :-
+    interpretar('¿Cuánto se vendió por mes y provincia?', D, M).
+test(promedio, [true(M == [ventas-promedio])]) :-
+    interpretar('Promedio de ventas por provincia', _, M).
+test(nivel_desconocido, [true(D == [desconocida-semana])]) :-
+    interpretar('ventas por semana', D, _).
+test(no_entiende, [fail]) :-
+    interpretar('hola mundo', _, _).
+
+:- end_tests(parser).
+
+:- begin_tests(aprendizaje, [setup(memoria_de_prueba)]).
+
+test(aprende_y_usa, [nondet]) :-
+    aprender_nivel(tiempo, trimestre, ok),
+    aprender_jerarquia(mes, trimestre, ok),
+    aprender_jerarquia(trimestre, anio, ok),
+    se_agrega_en(dia, trimestre),
+    interpretar('ventas por trimestre', [tiempo-trimestre], _).
+test(rechaza_ciclo, [true(R = error(_))]) :-
+    aprender_jerarquia(anio, dia, R).
+test(rechaza_nivel_repetido, [true(R = error(_))]) :-
+    aprender_nivel(tiempo, mes, R).
+test(aprende_resumen) :-
+    aprender_resumen(r9, 'Prueba', [tiempo-anio], [ventas-suma], ok),
+    resumenes_que_sirven([tiempo-anio], [ventas-suma], L),
+    memberchk(r9, L),
+    olvidar_resumen(r9),
+    \+ resumen(r9, _, _, _).
+
+:- end_tests(aprendizaje).

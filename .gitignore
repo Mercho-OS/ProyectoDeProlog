@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.log
+
+# Memoria de aprendizaje de la demo (se crea al usar la pestaña Aprendizaje)
+prolog/aprendido.db
+
+# Documentos del curso y material interno del equipo (no son parte del programa)
+ProyextoFinalDeclarativaContexto.*
+Temas de Art*culos*.docx
+docs/GUION_DEMO.md
+.claude/

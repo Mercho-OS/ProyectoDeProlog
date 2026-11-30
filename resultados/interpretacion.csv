@@ -1,0 +1,13 @@
+pregunta,texto,obtenido,esperado,correcta
+p1,¿Cuánto se vendió por mes y provincia?,"[tiempo-mes,geografia-provincia] [ventas-suma]","[tiempo-mes,geografia-provincia] [ventas-suma]",si
+p2,Ventas por año y provincia,"[tiempo-anio,geografia-provincia] [ventas-suma]","[tiempo-anio,geografia-provincia] [ventas-suma]",si
+p3,Ventas totales por año,[tiempo-anio] [ventas-suma],[tiempo-anio] [ventas-suma],si
+p4,Ventas por día y cantón,"[tiempo-dia,geografia-canton] [ventas-suma]","[tiempo-dia,geografia-canton] [ventas-suma]",si
+p5,Ventas por producto,[producto-producto] [ventas-suma],[producto-producto] [ventas-suma],si
+p6,Ventas por mes y cantón,"[tiempo-mes,geografia-canton] [ventas-suma]","[tiempo-mes,geografia-canton] [ventas-suma]",si
+p7,Venta promedio por mes y cantón,"[tiempo-mes,geografia-canton] [ventas-promedio]","[tiempo-mes,geografia-canton] [ventas-promedio]",si
+p8,Promedio de ventas por provincia,[geografia-provincia] [ventas-promedio],[geografia-provincia] [ventas-promedio],si
+p9,Ventas por país,[geografia-pais] [ventas-suma],[geografia-pais] [ventas-suma],si
+p10,Ventas por trimestre y provincia,"[tiempo-trimestre,geografia-provincia] [ventas-suma]","[tiempo-trimestre,geografia-provincia] [ventas-suma]",si
+p11,Ventas totales,[] [ventas-suma],[] [ventas-suma],si
+p12,Máximo de ventas por mes,[tiempo-mes] [ventas-maximo],[tiempo-mes] [ventas-maximo],si
