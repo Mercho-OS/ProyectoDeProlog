@@ -16,7 +16,7 @@ import subprocess
 import requests
 import streamlit as st
 
-SERVIDOR = os.environ.get("PD5_SERVIDOR", "http://localhost:8085")
+SERVIDOR = os.environ.get("PD5_SERVIDOR", "http://127.0.0.1:8085")
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 EJEMPLOS = [
