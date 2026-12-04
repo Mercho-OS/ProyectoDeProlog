@@ -6,7 +6,8 @@ según las secciones 5.1 a 5.4 del enunciado. Ocupa 8 páginas con las
 referencias, más el anexo de IA, que no cuenta en la extensión.
 
 La Figura 1 es `articulo/figuras/arquitectura.png`; se genera con
-`python articulo/figuras/arquitectura.py`.
+`python articulo/figuras/arquitectura.py`. La Figura 3 es la captura de la
+interfaz; está al 72 % de su tamaño para que el artículo no pase de 8 páginas.
 
 ## Qué falta completar (marcado como [PENDIENTE] en el .docx)
 
@@ -14,7 +15,6 @@ La Figura 1 es `articulo/figuras/arquitectura.png`; se genera con
 |---|---|
 | Nota al pie 1 (sección 4) | El enlace al video. |
 | Tabla 2 (evidencia), columna «Minuto» | El minuto del video en que se demuestra cada característica. |
-| Figura 3 | Reemplazar el recuadro punteado por la captura de la pestaña **Consulta** con la pregunta «¿Cuánto se vendió por mes y provincia?» (*Insertar → Imágenes* y luego borrar el recuadro). |
 | Anexo final | La declaración de uso de IA. |
 
 ## Reglas para editar
