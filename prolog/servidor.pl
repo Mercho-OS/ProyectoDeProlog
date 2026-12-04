@@ -1,14 +1,14 @@
 :- encoding(utf8).
 % servidor.pl
 % SERVIDOR HTTP: expone el sistema Prolog como un servicio que responde
-% en JSON. La interfaz (Streamlit) solo envía la pregunta o los datos a
-% aprender y muestra lo que este servidor devuelve. Toda la lógica está
+% en JSON. La interfaz (Streamlit) solo envia la pregunta o los datos a
+% aprender y muestra lo que este servidor devuelve. Toda la logica esta
 % en los archivos .pl.
 %
 % Ejecutar:   swipl prolog/servidor.pl          (puerto 8085)
 %
 % Rutas:
-%  GET  /api/catalogo            resúmenes, dimensiones y jerarquías
+%  GET  /api/catalogo            resumenes, dimensiones y jerarquias
 %  POST /api/consultar           {"texto": "ventas por mes y provincia"}
 %  POST /api/aprender/nivel      {"dimension": "tiempo", "nivel": "trimestre"}
 %  POST /api/aprender/jerarquia  {"fino": "mes", "grueso": "trimestre"}
@@ -32,7 +32,7 @@ puerto(8085).
 :- http_handler(root(api/aprender/resumen),   api_resumen,     [method(post)]).
 :- http_handler(root(api/olvidar),            api_olvidar,     [method(post)]).
 
-% Consultar: ¿qué resúmenes sirven para esta pregunta?
+% Consultar: que resumenes sirven para esta pregunta?
 
 api_consultar(Request) :-
     http_read_json_dict(Request, Entrada),
@@ -50,10 +50,10 @@ api_consultar(Request) :-
                            sirven: Sirven,
                            resultados: Resultados })
     ;   reply_json_dict(_{ entendida: false,
-                           mensaje: "No entendí la pregunta. Escríbela así: «ventas por mes y provincia»." })
+                           mensaje: "No entendi la pregunta. Escribela asi: "ventas por mes y provincia"." })
     ).
 
-%  resultado_resumen(+Dims, +Meds, -Dict): veredicto y explicación de un resumen
+%  resultado_resumen(+Dims, +Meds, -Dict): veredicto y explicacion de un resumen
 resultado_resumen(Dims, Meds, _{ id: Id,
                                  descripcion: Desc,
                                  dimensiones: DimsJ,
@@ -76,14 +76,14 @@ motivo_json(Motivo, _{ cumple: Cumple, texto: Texto }) :-
     ( Motivo = si(_) -> Cumple = true ; Cumple = false ),
     texto_motivo(Motivo, Texto).
 
-%  Para cada subida de nivel, el árbol de prueba del meta-intérprete.
+%  Para cada subida de nivel, el arbol de prueba del meta-interprete.
 arbol_de_motivos(Motivos, _{ meta: Meta, lineas: Lineas }) :-
     member(si(sube(_, Fino, Grueso, _)), Motivos),
     Fino \== Grueso,
     format(atom(Meta), 'se_agrega_en(~w, ~w)', [Fino, Grueso]),
     por_que(se_agrega_en(Fino, Grueso), Lineas).
 
-% Catálogo
+% Catalogo
 
 api_catalogo(_Request) :-
     findall(_{ id: Id, descripcion: D, dimensiones: DJ, medidas: MJ, origen: O },
@@ -130,7 +130,7 @@ api_resumen(Request) :-
 api_olvidar(_Request) :-
     olvidar_todo,
     db_sync(gc(always)),
-    reply_json_dict(_{ ok: true, mensaje: "Se olvidó todo lo aprendido" }).
+    reply_json_dict(_{ ok: true, mensaje: "Se olvido todo lo aprendido" }).
 
 par_dim(J, D-N) :- atom_string(D, J.dimension), atom_string(N, J.nivel).
 par_med(J, M-F) :- atom_string(M, J.medida), atom_string(F, J.funcion).
@@ -141,7 +141,7 @@ responder_resultado(ok) :-
 responder_resultado(error(Mensaje)) :-
     reply_json_dict(_{ ok: false, mensaje: Mensaje }).
 
-%  normalizar(+Texto, -Atomo): minúsculas y sin tildes ("Trimestre" -> trimestre)
+%  normalizar(+Texto, -Atomo): minusculas y sin tildes ("Trimestre" -> trimestre)
 normalizar(Texto, Atomo) :-
     tokens(Texto, Tokens),
     atomic_list_concat(Tokens, '_', Atomo).

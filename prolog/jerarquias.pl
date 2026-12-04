@@ -1,15 +1,15 @@
 :- encoding(utf8).
 % jerarquias.pl
-% BASE DE CONOCIMIENTO: dimensiones, niveles y jerarquías (esquema).
+% BASE DE CONOCIMIENTO: dimensiones, niveles y jerarquias (esquema).
 %
-% Una jerarquía dice cómo se juntan los valores de un nivel fino en un
-% nivel más grueso:  los días se juntan en meses, los meses en años;
-% los cantones se juntan en provincias, las provincias en el país.
+% Una jerarquia dice como se juntan los valores de un nivel fino en un
+% nivel mas grueso:  los dias se juntan en meses, los meses en anios;
+% los cantones se juntan en provincias, las provincias en el pais.
 %
-% El nivel "trimestre" NO está aquí a propósito: se usa para demostrar
-% el aprendizaje (el usuario lo enseña desde la interfaz).
+% El nivel "trimestre" NO esta aqui a proposito: se usa para demostrar
+% el aprendizaje (el usuario lo ensena desde la interfaz).
 %
-% Los miembros reales (qué cantón está en qué provincia) están en
+% Los miembros reales (que canton esta en que provincia) estan en
 % datos_dpa.pl, generado a partir de la DPA del INEC.
 
 %  dimension(Nombre)
@@ -27,7 +27,7 @@ nivel_base(geografia, pais).
 nivel_base(producto,  producto).
 nivel_base(producto,  categoria).
 
-%  sube_base(NivelFino, NivelGrueso): un paso de la jerarquía
+%  sube_base(NivelFino, NivelGrueso): un paso de la jerarquia
 sube_base(dia,       mes).
 sube_base(mes,       anio).
 sube_base(canton,    provincia).

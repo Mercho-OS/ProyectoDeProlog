@@ -1,30 +1,30 @@
 :- encoding(utf8).
 % reglas.pl
-% REGLAS DE DECISIÓN: ¿este resumen sirve para responder esta pregunta?
+% REGLAS DE DECISION: este resumen sirve para responder esta pregunta?
 %
-% Representación:
+% Representacion:
 %  - Las dimensiones de un resumen o de una pregunta son una lista de
 %    pares Dimension-Nivel, por ejemplo [tiempo-mes, geografia-canton].
 %  - Las medidas son una lista de pares Medida-Funcion, por ejemplo
 %    [ventas-suma].
 %
 % Un resumen R sirve para una pregunta P cuando:
-%  1. cada dimensión que pide P está en R, a un nivel igual o más fino
+%  1. cada dimension que pide P esta en R, a un nivel igual o mas fino
 %     que el que pide P (los niveles finos se juntan en los gruesos);
-%  2. cada medida que pide P está en R con la misma función, y
+%  2. cada medida que pide P esta en R con la misma funcion, y
 %  3. si hay que volver a agregar (subir de nivel o quitar una
-%     dimensión), la función es reagregable.
+%     dimension), la funcion es reagregable.
 %
-% La decisión devuelve también los Motivos: una lista de términos
+% La decision devuelve tambien los Motivos: una lista de terminos
 % si(...) o no(...) que explicacion.pl convierte en texto.
 
-% Jerarquías: conocimiento base + conocimiento aprendido
+% Jerarquias: conocimiento base + conocimiento aprendido
 
 %  nivel(?Dimension, ?Nivel)
 nivel(D, N) :- nivel_base(D, N).
 nivel(D, N) :- nivel_aprendido(D, N).
 
-%  sube_a(?Fino, ?Grueso)   relación directa de la jerarquía
+%  sube_a(?Fino, ?Grueso)   relacion directa de la jerarquia
 sube_a(F, G) :- sube_base(F, G).
 sube_a(F, G) :- sube_aprendido(F, G).
 
@@ -36,7 +36,7 @@ resumen(Id, Desc, Dims, Meds) :- resumen_aprendido(Id, Desc, Dims, Meds).
 
 %  se_agrega_en(?Fino, ?Grueso)
 %   Lectura declarativa: Fino se agrega en Grueso si sube directamente a
-%   él, o si sube a un nivel intermedio que a su vez se agrega en Grueso.
+%   el, o si sube a un nivel intermedio que a su vez se agrega en Grueso.
 %   Es multidireccional:  se_agrega_en(dia, X)   ->  X = mes ; X = anio
 %                         se_agrega_en(X, anio)  ->  X = mes ; X = dia
 se_agrega_en(Fino, Grueso) :-                    % caso base
@@ -47,7 +47,7 @@ se_agrega_en(Fino, Grueso) :-                    % caso recursivo
 
 %  camino(+Desde, ?Hasta, -Camino)
 %   Igual que se_agrega_en/2 pero devuelve los niveles recorridos, que se
-%   usan en la explicación:  camino(dia, anio, [dia, mes, anio]).
+%   usan en la explicacion:  camino(dia, anio, [dia, mes, anio]).
 camino(Nivel, Nivel, [Nivel]).                   % caso base
 camino(Desde, Hasta, [Desde|Resto]) :-           % caso recursivo
     sube_a(Desde, Siguiente),
@@ -55,14 +55,14 @@ camino(Desde, Hasta, [Desde|Resto]) :-           % caso recursivo
 
 %  pertenece_a(?Miembro, ?Grupo)
 %   Recursividad sobre los DATOS reales: Gualaceo pertenece a Azuay y,
-%   por transitividad, a Ecuador.  También multidireccional.
+%   por transitividad, a Ecuador.  Tambien multidireccional.
 pertenece_a(Miembro, Grupo) :-                   % caso base
     ubicado_en(Miembro, Grupo).
 pertenece_a(Miembro, Grupo) :-                   % caso recursivo
     ubicado_en(Miembro, Intermedio),
     pertenece_a(Intermedio, Grupo).
 
-% Decisión principal
+% Decision principal
 
 %  evaluar(+DimsR, +MedsR, +DimsP, +MedsP, -Veredicto, -Motivos)
 %   DimsR/MedsR describen el resumen; DimsP/MedsP, la pregunta.
@@ -92,15 +92,15 @@ revisar_dimensiones([D-N|Resto], DimsR, [Motivo|Motivos]) :- % caso recursivo
 %  revisar_dimension(+Dimension, +NivelPregunta, +DimsResumen, -Motivo)
 revisar_dimension(desconocida, Nivel, _, no(nivel_desconocido(Nivel))) :- !.
 revisar_dimension(D, _, DimsR, no(falta_dimension(D))) :-
-    \+ member(D-_, DimsR), !.                    % NEGACIÓN POR FALLO
+    \+ member(D-_, DimsR), !.                    % NEGACION POR FALLO
 revisar_dimension(D, NivelP, DimsR, Motivo) :-
-    member(D-NivelR, DimsR),                     % UNIFICACIÓN con el par
+    member(D-NivelR, DimsR),                     % UNIFICACION con el par
     motivo_nivel(D, NivelR, NivelP, Motivo).
 
 %  motivo_nivel(+Dim, +NivelResumen, +NivelPregunta, -Motivo)
 motivo_nivel(D, Nivel, Nivel, si(mismo_nivel(D, Nivel))) :- !.
 motivo_nivel(D, NivelR, NivelP, si(sube(D, NivelR, NivelP, Camino))) :-
-    camino(NivelR, NivelP, Camino), !.           % BACKTRACKING por la jerarquía
+    camino(NivelR, NivelP, Camino), !.           % BACKTRACKING por la jerarquia
 motivo_nivel(D, NivelR, NivelP, no(nivel_mas_fino(D, NivelR, NivelP))) :-
     se_agrega_en(NivelP, NivelR), !.
 motivo_nivel(D, NivelR, NivelP, no(sin_relacion(D, NivelR, NivelP))).
@@ -115,7 +115,7 @@ pedida_en(DimsP, D-_) :-
     memberchk(D-_, DimsP).
 
 %  revisar_medidas(+MedsP, +MedsR, +Reagrega, -Motivos)
-%   Segunda recursión sobre listas: una medida a la vez.
+%   Segunda recursion sobre listas: una medida a la vez.
 revisar_medidas([], _, _, []).
 revisar_medidas([M-F|Resto], MedsR, Reagrega, [Motivo|Motivos]) :-
     revisar_medida(M, F, MedsR, Reagrega, Motivo),
@@ -127,7 +127,7 @@ revisar_medida(M, F, _, true, no(no_reagregable(M, F))) :-
     \+ reagregable(F), !.
 revisar_medida(M, F, _, Reagrega, si(medida_ok(M, F, Reagrega))).
 
-% Consultas sobre el catálogo
+% Consultas sobre el catalogo
 
 %  evaluar_resumen(?Id, +DimsP, +MedsP, -Veredicto, -Motivos)
 evaluar_resumen(Id, DimsP, MedsP, Veredicto, Motivos) :-
@@ -141,8 +141,8 @@ puede_responder(Resumen, Pregunta) :-
     evaluar_resumen(Resumen, DimsP, MedsP, si, _).
 
 %  resumenes_que_sirven(+DimsP, +MedsP, -Lista)
-%   SEGUNDO ORDEN: todos los resúmenes que sirven, ordenados por costo
-%   (menos pasos de agregación = resumen más cercano a la pregunta).
+%   SEGUNDO ORDEN: todos los resumenes que sirven, ordenados por costo
+%   (menos pasos de agregacion = resumen mas cercano a la pregunta).
 resumenes_que_sirven(DimsP, MedsP, Lista) :-
     findall(Costo-Id,
             ( evaluar_resumen(Id, DimsP, MedsP, si, Motivos),
@@ -152,7 +152,7 @@ resumenes_que_sirven(DimsP, MedsP, Lista) :-
     pairs_values(Ordenados, Lista).
 
 %  costo(+Motivos, -Costo)
-%   Cuántos niveles hay que subir y cuántas dimensiones hay que sumar.
+%   Cuantos niveles hay que subir y cuantas dimensiones hay que sumar.
 costo(Motivos, Costo) :-
     foldl(costo_motivo, Motivos, 0, Costo).      % ORDEN SUPERIOR
 

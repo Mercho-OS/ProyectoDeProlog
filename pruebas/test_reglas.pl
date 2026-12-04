@@ -61,7 +61,7 @@ test(linea_base_solo_exacto, [true(V == no)]) :-
 :- begin_tests(parser).
 
 test(pregunta_con_tildes, [true(D-M == [tiempo-mes, geografia-provincia]-[ventas-suma])]) :-
-    interpretar('¿Cuánto se vendió por mes y provincia?', D, M).
+    interpretar('\u00bfCu\u00e1nto se vendi\u00f3 por mes y provincia?', D, M).
 test(promedio, [true(M == [ventas-promedio])]) :-
     interpretar('Promedio de ventas por provincia', _, M).
 test(nivel_desconocido, [true(D == [desconocida-semana])]) :-

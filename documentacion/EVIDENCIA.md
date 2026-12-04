@@ -54,5 +54,5 @@ se_agrega_en(Fino, Grueso) :- sube_a(Fino, Intermedio), se_agrega_en(Intermedio,
 ?- puede_responder(R, p1).                  % unificación + backtracking: R = r1
 ?- findall(R, puede_responder(R, p9), L).   % todos los que sirven para p9
 ?- demostrar(se_agrega_en(canton, pais), A), mostrar_arbol(A).
-?- interpretar('¿Cuánto se vendió por mes y provincia?', D, M).
+?- interpretar('cuanto se vendio por mes y provincia', D, M).
 ```

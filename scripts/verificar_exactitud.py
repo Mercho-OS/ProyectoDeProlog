@@ -1,16 +1,16 @@
 """
 verificar_exactitud.py
-Comprobación NUMÉRICA, con los datos reales del SRI, de las dos ideas en
+Comprobacion NUMERICA, con los datos reales del SRI, de las dos ideas en
 las que se apoyan las reglas de Prolog:
 
-  1. Una SUMA se puede volver a agregar: subir el resumen r1 (mes, cantón)
-     a (año, provincia) da exactamente lo mismo que calcularlo desde las
+  1. Una SUMA se puede volver a agregar: subir el resumen r1 (mes, canton)
+     a (anio, provincia) da exactamente lo mismo que calcularlo desde las
      filas originales (y que el resumen r2).
   2. Un PROMEDIO no se puede volver a agregar: promediar los promedios de
-     r4 (mes, cantón) por provincia NO da el promedio real por provincia.
+     r4 (mes, canton) por provincia NO da el promedio real por provincia.
 
 No decide nada sobre preguntas (eso lo hace Prolog); solo genera evidencia
-para el artículo.
+para el articulo.
 
 Entradas: datos/procesados/*.csv (de preparar_datos.py) y prolog/datos_dpa.pl
 Salida:   resultados/exactitud.csv
@@ -50,7 +50,7 @@ def main():
         suma_real[f["provincia"]] += float(f["ventas"])
         n_real[f["provincia"]] += 1
 
-    # 1. Suma: r1 -> (año, provincia)
+    # 1. Suma: r1 -> (anio, provincia)
     suma_desde_r1 = defaultdict(float)
     for r in r1:
         suma_desde_r1[prov[r["canton"]]] += float(r["ventas_suma"])

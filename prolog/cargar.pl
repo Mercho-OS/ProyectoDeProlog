@@ -2,17 +2,17 @@
 % Carga todo el sistema PD5:  ?- [cargar].   o   swipl prolog/cargar.pl
 %
 % Base de conocimiento (hechos):
-%  jerarquias.pl   dimensiones, niveles y jerarquías
+%  jerarquias.pl   dimensiones, niveles y jerarquias
 %  datos_dpa.pl    cantones y provincias reales (INEC), generado
-%  medidas.pl      medidas y funciones de agregación
-%  catalogo.pl     resúmenes disponibles
+%  medidas.pl      medidas y funciones de agregacion
+%  catalogo.pl     resumenes disponibles
 %  preguntas.pl    preguntas de ejemplo
 % Reglas:
-%  reglas.pl       decisión, recursividad y consultas
+%  reglas.pl       decision, recursividad y consultas
 %  linea_base.pl   regla simple para comparar
-%  explicacion.pl  motivos -> texto en español
-%  parser.pl       gramática DCG para preguntas en español
-%  meta.pl         meta-intérprete (árbol de prueba)
+%  explicacion.pl  motivos -> texto en espanol
+%  parser.pl       gramatica DCG para preguntas en espanol
+%  meta.pl         meta-interprete (arbol de prueba)
 % Aprendizaje:
 %  aprendizaje.pl  conocimiento nuevo persistente (aprendido.db)
 

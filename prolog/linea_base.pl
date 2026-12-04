@@ -1,12 +1,12 @@
 :- encoding(utf8).
 % linea_base.pl
-% LÍNEA BASE: la regla simple contra la que se compara la solución.
+% LINEA BASE: la regla simple contra la que se compara la solucion.
 %
 % Un resumen "sirve" solo si tiene EXACTAMENTE las mismas dimensiones,
 % a los mismos niveles, que la pregunta, y contiene las medidas pedidas.
-% No conoce las jerarquías ni la reagregación, y no da explicaciones.
-% Es el criterio de búsqueda exacta que usaría un catálogo sin modelo
-% semántico.
+% No conoce las jerarquias ni la reagregacion, y no da explicaciones.
+% Es el criterio de busqueda exacta que usaria un catalogo sin modelo
+% semantico.
 
 %  linea_base(+DimsR, +MedsR, +DimsP, +MedsP, -Veredicto)
 linea_base(DimsR, MedsR, DimsP, MedsP, Veredicto) :-

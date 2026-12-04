@@ -1,6 +1,6 @@
 """
 app.py  -  Interfaz del proyecto PD5 (Streamlit)
-La interfaz SOLO captura datos y muestra resultados. Cada acción se envía
+La interfaz SOLO captura datos y muestra resultados. Cada accion se envia
 al servidor Prolog (prolog/servidor.pl) por HTTP/JSON, y Prolog es quien
 decide, explica y aprende.
 
@@ -75,7 +75,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Comunicación con Prolog
+# Comunicacion con Prolog
 def get(ruta):
     return requests.get(SERVIDOR + ruta, timeout=10).json()
 
@@ -174,7 +174,7 @@ with tab_consulta:
             for r in orden:
                 tarjeta(r)
 
-# Catálogo
+# Catalogo
 with tab_catalogo:
     cat = get("/api/catalogo")
     etiqueta("Resúmenes")
@@ -241,7 +241,7 @@ with tab_aprender:
     if st.button("Olvidar todo lo aprendido"):
         mostrar_resultado(post("/api/olvidar", {}))
 
-# Evaluación
+# Evaluacion
 def swipl():
     return (os.environ.get("SWIPL") or shutil.which("swipl")
             or r"C:\Program Files\swipl\bin\swipl.exe")

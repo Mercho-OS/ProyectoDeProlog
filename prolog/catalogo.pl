@@ -1,13 +1,13 @@
 :- encoding(utf8).
 % catalogo.pl
-% BASE DE CONOCIMIENTO: catálogo de resúmenes ya preparados.
+% BASE DE CONOCIMIENTO: catalogo de resumenes ya preparados.
 %
 % resumen_base(Id, Descripcion, Dimensiones, Medidas)
 %  Dimensiones: lista Dimension-Nivel
 %  Medidas:     lista Medida-Funcion
 %
-% Los resúmenes describen tablas reales calculadas a partir de las
-% ventas declaradas al SRI en 2023 por las provincias de Azuay, Cañar y
+% Los resumenes describen tablas reales calculadas a partir de las
+% ventas declaradas al SRI en 2023 por las provincias de Azuay, Canar y
 % Loja (alcance del estudio). Ver documentacion/FUENTES.md y
 % scripts/preparar_datos.py, que genera los CSV en datos/procesados/).
 

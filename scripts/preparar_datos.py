@@ -1,19 +1,19 @@
 """
 preparar_datos.py
-Prepara los datos reales del proyecto PD5 (script auxiliar; la lógica de
-decisión está en Prolog).
+Prepara los datos reales del proyecto PD5 (script auxiliar; la logica de
+decision esta en Prolog).
 
 Entradas (datos/originales/, ver documentacion/FUENTES.md):
-  - cdpa2026.xlsx        División Político-Administrativa del INEC
-  - sri_ventas_2023.csv  Ventas declaradas al SRI por mes, cantón y sector
+  - cdpa2026.xlsx        Division Politico-Administrativa del INEC
+  - sri_ventas_2023.csv  Ventas declaradas al SRI por mes, canton y sector
 
 Salidas:
   - prolog/datos_dpa.pl        hechos reales: cantones, provincias, meses
-  - datos/procesados/ventas_austro_2023.csv   filas limpias (Azuay, Cañar, Loja)
-  - datos/procesados/r1..r5.csv               los 5 resúmenes del catálogo
+  - datos/procesados/ventas_austro_2023.csv   filas limpias (Azuay, Canar, Loja)
+  - datos/procesados/r1..r5.csv               los 5 resumenes del catalogo
 
-Para mantener la base de conocimiento pequeña se usan solo las provincias
-del Austro: Azuay, Cañar y Loja.
+Para mantener la base de conocimiento pequena se usan solo las provincias
+del Austro: Azuay, Canar y Loja.
 
 Uso:  python scripts/preparar_datos.py
 """
@@ -27,11 +27,11 @@ import openpyxl
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIG = os.path.join(RAIZ, "datos", "originales")
 PROC = os.path.join(RAIZ, "datos", "procesados")
-PROVINCIAS = {"01", "03", "11"}          # Azuay, Cañar, Loja
+PROVINCIAS = {"01", "03", "11"}          # Azuay, Canar, Loja
 ANIO = "2023"
 
 def normalizar(nombre):
-    """'GIRÓN' -> 'giron', 'O?A' / 'OÑA' -> 'ona', 'SANTA ISABEL' -> 'santa_isabel'."""
+    """'GIRON' -> 'giron', 'O?A' / 'ONA' -> 'ona', 'SANTA ISABEL' -> 'santa_isabel'."""
     texto = nombre.strip().lower().replace("?", "n").replace("ñ", "n")
     texto = unicodedata.normalize("NFD", texto)
     texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
@@ -39,7 +39,7 @@ def normalizar(nombre):
     return "_".join(texto.split())
 
 def etiqueta(nombre):
-    """Nombre legible: 'SANTA ISABEL' -> 'Santa Isabel', 'O?A' -> 'Oña'."""
+    """Nombre legible: 'SANTA ISABEL' -> 'Santa Isabel', 'O?A' -> 'Ona'."""
     return nombre.strip().replace("?", "Ñ").title()
 
 def leer_dpa():
@@ -56,7 +56,7 @@ def leer_dpa():
     return cantones
 
 def q(atomo):
-    """Átomo Prolog entre comillas simples."""
+    """Atomo Prolog entre comillas simples."""
     return "'" + str(atomo).replace("'", "\\'") + "'"
 
 def escribir_hechos(cantones):
@@ -66,8 +66,8 @@ def escribir_hechos(cantones):
         ":- encoding(utf8).",
         "% datos_dpa.pl (generado por scripts/preparar_datos.py; no editar a mano)",
         "% Miembros reales de los niveles, a partir de:",
-        "%   DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Cañar y Loja",
-        f"%   meses del año {ANIO} cubiertos por las ventas del SRI",
+        "%   DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Canar y Loja",
+        f"%   meses del anio {ANIO} cubiertos por las ventas del SRI",
         "% miembro(Nivel, Miembro), ubicado_en(Miembro, Grupo), etiqueta(Miembro, Nombre)",
         "",
         ":- discontiguous miembro/2, ubicado_en/2, etiqueta/2.",
@@ -80,9 +80,9 @@ def escribir_hechos(cantones):
     for p, pl in provincias:
         lineas += [f"miembro(provincia, {q(p)}).", f"ubicado_en({q(p)}, ecuador).",
                    f"etiqueta({q(p)}, {q(pl)})."]
-    lineas += ["", "% Cantones (código DPA en el comentario)"]
+    lineas += ["", "% Cantones (codigo DPA en el comentario)"]
     for cod, (p, _, c, cl) in sorted(cantones.items()):
-        atomo = f"{c}" if c != p else f"{c}_canton"   # Cañar provincia vs. Cañar cantón
+        atomo = f"{c}" if c != p else f"{c}_canton"   # Canar provincia vs. Canar canton
         lineas += [f"miembro(canton, {q(atomo)}).  ubicado_en({q(atomo)}, {q(p)}).  "
                    f"etiqueta({q(atomo)}, {q(cl)}).  % {cod}"]
     lineas += ["", f"% Tiempo: meses de {ANIO}", f"miembro(anio, {q(ANIO)}).",
@@ -141,7 +141,7 @@ def main():
     provincias = escribir_hechos(cantones)
     filas, sin_cruce = leer_ventas(cantones)
     guardar("ventas_austro_2023.csv", filas)
-    # Los 5 resúmenes del catálogo (prolog/catalogo.pl)
+    # Los 5 resumenes del catalogo (prolog/catalogo.pl)
     guardar("r1_ventas_mes_canton.csv", agrupar(filas, ["mes", "canton"], "suma"))
     guardar("r2_ventas_anio_provincia.csv", agrupar(filas, ["anio", "provincia"], "suma"))
     guardar("r3_ventas_mes_pais.csv",

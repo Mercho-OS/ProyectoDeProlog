@@ -1,8 +1,8 @@
 :- encoding(utf8).
 % datos_dpa.pl (generado por scripts/preparar_datos.py; no editar a mano)
 % Miembros reales de los niveles, a partir de:
-%   DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Cañar y Loja
-%   meses del año 2023 cubiertos por las ventas del SRI
+%   DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Canar y Loja
+%   meses del anio 2023 cubiertos por las ventas del SRI
 % miembro(Nivel, Miembro), ubicado_en(Miembro, Grupo), etiqueta(Miembro, Nombre)
 
 :- discontiguous miembro/2, ubicado_en/2, etiqueta/2.
@@ -21,7 +21,7 @@ miembro(provincia, 'loja').
 ubicado_en('loja', ecuador).
 etiqueta('loja', 'Loja').
 
-% Cantones (código DPA en el comentario)
+% Cantones (codigo DPA en el comentario)
 miembro(canton, 'cuenca').  ubicado_en('cuenca', 'azuay').  etiqueta('cuenca', 'Cuenca').  % 0101
 miembro(canton, 'giron').  ubicado_en('giron', 'azuay').  etiqueta('giron', 'Girón').  % 0102
 miembro(canton, 'gualaceo').  ubicado_en('gualaceo', 'azuay').  etiqueta('gualaceo', 'Gualaceo').  % 0103

@@ -1,17 +1,17 @@
 :- encoding(utf8).
 % aprendizaje.pl
 % APRENDIZAJE: el sistema incorpora conocimiento nuevo mientras se ejecuta
-% y lo guarda en disco para usarlo después de reiniciar.
+% y lo guarda en disco para usarlo despues de reiniciar.
 %
-% Se usa library(persistency): cada predicado "persistent" es dinámico
+% Se usa library(persistency): cada predicado "persistent" es dinamico
 % (assert/retract) y cada cambio se escribe en el archivo aprendido.db.
 % Al volver a cargar el programa, el archivo se relee y el conocimiento
 % aprendido vuelve a estar disponible.
 %
-% Lo que el usuario puede enseñar:
-%  - un nivel nuevo de una dimensión          (nivel_aprendido/2)
-%  - una relación nueva de la jerarquía        (sube_aprendido/2)
-%  - un resumen nuevo del catálogo             (resumen_aprendido/4)
+% Lo que el usuario puede ensenar:
+%  - un nivel nuevo de una dimension          (nivel_aprendido/2)
+%  - una relacion nueva de la jerarquia        (sube_aprendido/2)
+%  - un resumen nuevo del catalogo             (resumen_aprendido/4)
 
 :- use_module(library(persistency)).
 
@@ -40,26 +40,26 @@ abrir_memoria :-
 
 %  aprender_nivel(+Dimension, +Nivel, -Resultado)
 %   Registra que Nivel es un nivel de Dimension.
-aprender_nivel(Dimension, _, error('La dimensión no existe')) :-
+aprender_nivel(Dimension, _, error('La dimension no existe')) :-
     \+ dimension(Dimension), !.
 aprender_nivel(_, Nivel, error('Ese nivel ya existe')) :-
     nivel(_, Nivel), !.
 aprender_nivel(Dimension, Nivel, ok) :-
     assert_nivel_aprendido(Dimension, Nivel).
 
-% Aprender una relación de la jerarquía:  Fino se agrega en Grueso
+% Aprender una relacion de la jerarquia:  Fino se agrega en Grueso
 
 %  aprender_jerarquia(+Fino, +Grueso, -Resultado)
-%   Valida la relación antes de guardarla:
-%     - los dos niveles existen y son de la misma dimensión,
-%     - la relación no existe todavía,
+%   Valida la relacion antes de guardarla:
+%     - los dos niveles existen y son de la misma dimension,
+%     - la relacion no existe todavia,
 %     - no crea un ciclo (Grueso no puede agregarse ya en Fino).
-aprender_jerarquia(Fino, Grueso, error('Los dos niveles deben existir y ser de la misma dimensión')) :-
+aprender_jerarquia(Fino, Grueso, error('Los dos niveles deben existir y ser de la misma dimension')) :-
     \+ ( nivel(D, Fino), nivel(D, Grueso) ), !.
-aprender_jerarquia(Fino, Fino, error('Un nivel no puede agregarse en sí mismo')) :- !.
-aprender_jerarquia(Fino, Grueso, error('Esa relación ya existe')) :-
+aprender_jerarquia(Fino, Fino, error('Un nivel no puede agregarse en si mismo')) :- !.
+aprender_jerarquia(Fino, Grueso, error('Esa relacion ya existe')) :-
     sube_a(Fino, Grueso), !.
-aprender_jerarquia(Fino, Grueso, error('La relación crearía un ciclo en la jerarquía')) :-
+aprender_jerarquia(Fino, Grueso, error('La relacion crearia un ciclo en la jerarquia')) :-
     se_agrega_en(Grueso, Fino), !.
 aprender_jerarquia(Fino, Grueso, ok) :-
     assert_sube_aprendido(Fino, Grueso).
@@ -70,18 +70,18 @@ aprender_jerarquia(Fino, Grueso, ok) :-
 %   Dimensiones: lista Dimension-Nivel.   Medidas: lista Medida-Funcion.
 aprender_resumen(Id, _, _, _, error('Ya existe un resumen con ese identificador')) :-
     resumen(Id, _, _, _), !.
-aprender_resumen(_, _, Dims, _, error('Algún nivel no existe o no pertenece a su dimensión')) :-
+aprender_resumen(_, _, Dims, _, error('Algun nivel no existe o no pertenece a su dimension')) :-
     member(D-N, Dims), \+ nivel(D, N), !.
-aprender_resumen(_, _, Dims, _, error('Una dimensión aparece dos veces')) :-
+aprender_resumen(_, _, Dims, _, error('Una dimension aparece dos veces')) :-
     msort(Dims, Ordenadas), pairs_keys(Ordenadas, Claves),
     \+ sort(Claves, Claves), !.
 aprender_resumen(_, _, _, [], error('El resumen necesita al menos una medida')) :- !.
-aprender_resumen(_, _, _, Meds, error('Alguna medida o función no existe')) :-
+aprender_resumen(_, _, _, Meds, error('Alguna medida o funcion no existe')) :-
     member(M-F, Meds), \+ ( medida(M), funcion(F) ), !.
 aprender_resumen(Id, Desc, Dims, Meds, ok) :-
     assert_resumen_aprendido(Id, Desc, Dims, Meds).
 
-% Olvidar (retract): útil para repetir la demostración desde cero
+% Olvidar (retract): util para repetir la demostracion desde cero
 
 olvidar_resumen(Id) :-
     retractall_resumen_aprendido(Id, _, _, _).

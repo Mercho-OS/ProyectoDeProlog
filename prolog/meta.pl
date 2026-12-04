@@ -1,9 +1,9 @@
 :- encoding(utf8).
 % meta.pl
-% META-INTÉRPRETE: ejecuta una consulta igual que Prolog, pero además
-% construye el ÁRBOL DE PRUEBA, es decir, qué hechos y reglas se usaron
-% para llegar a la respuesta. Así se puede mostrar POR QUÉ, por ejemplo,
-% el cantón se agrega en el país.
+% META-INTERPRETE: ejecuta una consulta igual que Prolog, pero ademas
+% construye el ARBOL DE PRUEBA, es decir, que hechos y reglas se usaron
+% para llegar a la respuesta. Asi se puede mostrar POR QUE, por ejemplo,
+% el canton se agrega en el pais.
 %
 %  ?- demostrar(se_agrega_en(canton, pais), Arbol), mostrar_arbol(Arbol).
 
@@ -19,20 +19,20 @@ demostrar((A ; B), Prueba) :- !,
 demostrar(\+ A, no_se_cumple(A)) :- !,
     \+ demostrar(A, _).
 demostrar(Meta, sistema(Meta)) :-                % predicados del sistema o de
-    \+ clausula_propia(Meta), !,                 % librerías: se ejecutan
+    \+ clausula_propia(Meta), !,                 % librerias: se ejecutan
     call(Meta).                                  % sin abrirlos
 demostrar(Meta, regla(Meta, Prueba)) :-
-    clause(Meta, Cuerpo),                        % UNIFICACIÓN con la cabeza
-    demostrar(Cuerpo, Prueba).                   % BACKTRACKING entre cláusulas
+    clause(Meta, Cuerpo),                        % UNIFICACION con la cabeza
+    demostrar(Cuerpo, Prueba).                   % BACKTRACKING entre clausulas
 
-%  clausula_propia(+Meta): el predicado está definido en nuestros archivos.
+%  clausula_propia(+Meta): el predicado esta definido en nuestros archivos.
 clausula_propia(Meta) :-
     predicate_property(Meta, file(Archivo)),
     \+ predicate_property(Meta, imported_from(_)),
     sub_atom(Archivo, _, _, _, '/prolog/').
 
 %  arbol_lineas(+Arbol, -Lineas)
-%   Convierte el árbol en líneas de texto con sangría.
+%   Convierte el arbol en lineas de texto con sangria.
 arbol_lineas(Arbol, Lineas) :-
     phrase(lineas(Arbol, 0), Lineas).
 
