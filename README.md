@@ -1,6 +1,6 @@
 # PD5 · ¿Este resumen sirve para responder esta pregunta?
 
-Proyecto final de **Programación Declarativa (ICC505)**, Universidad del Azuay, 2026.
+Proyecto final de ** Programación Declarativa (ICC505)**, Universidad del Azuay, 2026.
 Integrantes: Hernan Andres Merchan Rodriguez, Alan Daniel Maldonado Correa y Marco Rafael Rojas Vintimilla.
 
 Dado un catálogo de **resúmenes ya preparados** (tablas agregadas de ventas) y una
