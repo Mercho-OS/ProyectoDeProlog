@@ -5,9 +5,10 @@ en la plantilla **oficial de Word de Springer LNCS** (`splnproc2510`), escrito
 según las secciones 5.1 a 5.4 del enunciado. Ocupa 8 páginas con las
 referencias, más el anexo de IA, que no cuenta en la extensión.
 
-La Figura 1 es `articulo/figuras/arquitectura.png`; se genera con
-`python articulo/figuras/arquitectura.py`. La Figura 3 es la captura de la
-interfaz; está al 72 % de su tamaño para que el artículo no pase de 8 páginas.
+Las figuras del artículo también están como imágenes sueltas en
+`articulo/figuras/`: `arquitectura.png` (Figura 1) e `interfaz.png` (Figura 3,
+captura de la pestaña Consulta). En el artículo, la Figura 3 está al 72 % de su
+tamaño para que no pase de 8 páginas.
 
 ## Qué falta completar (marcado como [PENDIENTE] en el .docx)
 
@@ -30,8 +31,10 @@ interfaz; está al 72 % de su tamaño para que el artículo no pase de 8 página
 - **Números de línea de la Tabla 2:** corresponden al código actual del
   repositorio. Si se edita un `.pl`, hay que actualizarlos (ver
   `documentacion/EVIDENCIA.md`).
-- **Referencias:** las 17 están verificadas. Los 14 DOI se comprobaron en
-  doi.org y los 3 ISBN en Open Library. Si se agrega otra, hay que
+- **Referencias:** son 19 y todas están verificadas. Los 14 DOI se comprobaron
+  en doi.org, los 3 ISBN en Open Library y las 2 fuentes de datos (INEC y SRI,
+  referencias 18 y 19) con su enlace. Las 2 de datos no cuentan entre las 10
+  certificadas que exige el enunciado. Si se agrega otra, hay que
   verificarla también (sección 5.3).
 - **Para entregar:** *Archivo → Exportar → PDF* con el nombre
   `PF_PD5_Merchan_Maldonado_Rojas.pdf`.

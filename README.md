@@ -137,7 +137,7 @@ scripts/            preparar_datos.py, verificar_exactitud.py
 datos/              originales/ (INEC, SRI) y procesados/ (resúmenes calculados)
 resultados/         casos_resultados.csv, metricas.csv, interpretacion.csv,
                     exactitud.csv, memoria_evaluacion.db (lo aprendido en la evaluación)
-articulo/           artículo LNCS (.docx) y figuras/ (Fig. 1 y su script)
+articulo/           artículo LNCS (.docx) y figuras/ (imágenes de las Fig. 1 y 3)
 documentacion/      FUENTES.md (datos y enlaces), EVIDENCIA.md (características
                     declarativas con archivo:línea), ARTICULO.md (pendientes del
                     artículo), diccionario de datos del SRI
