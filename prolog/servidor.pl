@@ -50,7 +50,7 @@ api_consultar(Request) :-
                            sirven: Sirven,
                            resultados: Resultados })
     ;   reply_json_dict(_{ entendida: false,
-                           mensaje: "No entendi la pregunta. Escribela asi: "ventas por mes y provincia"." })
+                           mensaje: "No entendi la pregunta. Escribela asi: 'ventas por mes y provincia'." })
     ).
 
 %  resultado_resumen(+Dims, +Meds, -Dict): veredicto y explicacion de un resumen
