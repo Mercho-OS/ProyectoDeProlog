@@ -1,10 +1,9 @@
 :- encoding(utf8).
-/*  datos_dpa.pl  (GENERADO por scripts/preparar_datos.py; no editar a mano)
-    Miembros reales de los niveles, a partir de:
-      - DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Cañar y Loja
-      - Meses del año 2023 cubiertos por las ventas del SRI
-    miembro(Nivel, Miembro).  ubicado_en(Miembro, Grupo).  etiqueta(Miembro, Nombre).
-*/
+% datos_dpa.pl (generado por scripts/preparar_datos.py; no editar a mano)
+% Miembros reales de los niveles, a partir de:
+%   DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Cañar y Loja
+%   meses del año 2023 cubiertos por las ventas del SRI
+% miembro(Nivel, Miembro), ubicado_en(Miembro, Grupo), etiqueta(Miembro, Nombre)
 
 :- discontiguous miembro/2, ubicado_en/2, etiqueta/2.
 

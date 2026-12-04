@@ -1,15 +1,13 @@
 :- encoding(utf8).
-/*  meta.pl
-    ----------------------------------------------------------------------
-    META-INTÉRPRETE: ejecuta una consulta igual que Prolog, pero además
-    construye el ÁRBOL DE PRUEBA, es decir, qué hechos y reglas se usaron
-    para llegar a la respuesta. Así se puede mostrar POR QUÉ, por ejemplo,
-    el cantón se agrega en el país.
+% meta.pl
+% META-INTÉRPRETE: ejecuta una consulta igual que Prolog, pero además
+% construye el ÁRBOL DE PRUEBA, es decir, qué hechos y reglas se usaron
+% para llegar a la respuesta. Así se puede mostrar POR QUÉ, por ejemplo,
+% el cantón se agrega en el país.
+%
+%  ?- demostrar(se_agrega_en(canton, pais), Arbol), mostrar_arbol(Arbol).
 
-      ?- demostrar(se_agrega_en(canton, pais), Arbol), mostrar_arbol(Arbol).
-*/
-
-%!  demostrar(+Meta, -Arbol)
+%  demostrar(+Meta, -Arbol)
 demostrar(true, verdadero) :- !.
 demostrar((A, B), y(PA, PB)) :- !,
     demostrar(A, PA),
@@ -33,7 +31,7 @@ clausula_propia(Meta) :-
     \+ predicate_property(Meta, imported_from(_)),
     sub_atom(Archivo, _, _, _, '/prolog/').
 
-%!  arbol_lineas(+Arbol, -Lineas)
+%  arbol_lineas(+Arbol, -Lineas)
 %   Convierte el árbol en líneas de texto con sangría.
 arbol_lineas(Arbol, Lineas) :-
     phrase(lineas(Arbol, 0), Lineas).
@@ -53,12 +51,12 @@ linea(Sangria, Formato, Args, Linea) :-
     format(atom(Cuerpo), Formato, Args),
     atom_concat(Prefijo, Cuerpo, Linea).
 
-%!  mostrar_arbol(+Arbol)   para usar desde la consola de SWI-Prolog
+%  mostrar_arbol(+Arbol)   para usar desde la consola de SWI-Prolog
 mostrar_arbol(Arbol) :-
     arbol_lineas(Arbol, Lineas),
     forall(member(L, Lineas), writeln(L)).
 
-%!  por_que(+Meta, -Lineas)   primera prueba de Meta como texto
+%  por_que(+Meta, -Lineas)   primera prueba de Meta como texto
 por_que(Meta, Lineas) :-
     demostrar(Meta, Arbol), !,
     arbol_lineas(Arbol, Lineas).

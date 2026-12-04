@@ -2,11 +2,13 @@ __pycache__/
 *.pyc
 *.log
 
+# Respaldos del editor de SWI-Prolog (PceEmacs)
+*~
+
 # Memoria de aprendizaje de la demo (se crea al usar la pestaña Aprendizaje)
 prolog/aprendido.db
 
-# Documentos del curso y material interno del equipo (no son parte del programa)
+# Material que no forma parte del programa ni de la entrega
+_fuera_del_repo/
 ProyextoFinalDeclarativaContexto.*
-Temas de Art*culos*.docx
-docs/GUION_DEMO.md
 .claude/

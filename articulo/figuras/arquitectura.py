@@ -17,7 +17,6 @@ ax.set_xlim(0, 12.2)
 ax.set_ylim(0, 4.4)
 ax.axis("off")
 
-
 def caja(x, y, w, h, titulo, texto):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15",
                                 linewidth=0.8, edgecolor="#333333", facecolor="#F2F2F2"))
@@ -25,14 +24,12 @@ def caja(x, y, w, h, titulo, texto):
     ax.text(x + w / 2, y + h / 2 - 0.25, texto, ha="center", va="center", fontsize=5.3,
             linespacing=1.35)
 
-
 def flecha(x1, y1, x2, y2, texto=None, dy=0.22):
     ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=7,
                                  linewidth=0.8, color="#333333"))
     if texto:
         ax.text((x1 + x2) / 2, (y1 + y2) / 2 + dy, texto, ha="center", va="center",
                 fontsize=5.0, style="italic")
-
 
 caja(0.1, 1.9, 3.0, 2.3, "Interfaz", "Streamlit (Python)\ncaptura la pregunta\ny muestra la respuesta")
 caja(4.6, 1.9, 3.0, 2.3, "Servidor SWI-Prolog", "reglas de decisión,\ngramática DCG,\nmeta-intérprete")

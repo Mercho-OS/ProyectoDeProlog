@@ -1,10 +1,9 @@
 """
 preparar_datos.py
------------------
 Prepara los datos reales del proyecto PD5 (script auxiliar; la lógica de
 decisión está en Prolog).
 
-Entradas (datos/originales/, ver datos/FUENTES.md):
+Entradas (datos/originales/, ver documentacion/FUENTES.md):
   - cdpa2026.xlsx        División Político-Administrativa del INEC
   - sri_ventas_2023.csv  Ventas declaradas al SRI por mes, cantón y sector
 
@@ -31,7 +30,6 @@ PROC = os.path.join(RAIZ, "datos", "procesados")
 PROVINCIAS = {"01", "03", "11"}          # Azuay, Cañar, Loja
 ANIO = "2023"
 
-
 def normalizar(nombre):
     """'GIRÓN' -> 'giron', 'O?A' / 'OÑA' -> 'ona', 'SANTA ISABEL' -> 'santa_isabel'."""
     texto = nombre.strip().lower().replace("?", "n").replace("ñ", "n")
@@ -40,11 +38,9 @@ def normalizar(nombre):
     texto = texto.replace(" - ", " ").replace("-", " ")
     return "_".join(texto.split())
 
-
 def etiqueta(nombre):
     """Nombre legible: 'SANTA ISABEL' -> 'Santa Isabel', 'O?A' -> 'Oña'."""
     return nombre.strip().replace("?", "Ñ").title()
-
 
 def leer_dpa():
     """Devuelve {codigo_canton: (provincia_atom, prov_label, canton_atom, canton_label)}."""
@@ -59,23 +55,20 @@ def leer_dpa():
                                   normalizar(nom_can), etiqueta(nom_can))
     return cantones
 
-
 def q(atomo):
     """Átomo Prolog entre comillas simples."""
     return "'" + str(atomo).replace("'", "\\'") + "'"
-
 
 def escribir_hechos(cantones):
     provincias = sorted({(p, pl) for p, pl, _, _ in cantones.values()})
     meses = [f"{ANIO}-{m:02d}" for m in range(1, 13)]
     lineas = [
         ":- encoding(utf8).",
-        "/*  datos_dpa.pl  (GENERADO por scripts/preparar_datos.py; no editar a mano)",
-        "    Miembros reales de los niveles, a partir de:",
-        "      - DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Cañar y Loja",
-        f"      - Meses del año {ANIO} cubiertos por las ventas del SRI",
-        "    miembro(Nivel, Miembro).  ubicado_en(Miembro, Grupo).  etiqueta(Miembro, Nombre).",
-        "*/",
+        "% datos_dpa.pl (generado por scripts/preparar_datos.py; no editar a mano)",
+        "% Miembros reales de los niveles, a partir de:",
+        "%   DPA 2026 del INEC (cdpa2026.xlsx): provincias Azuay, Cañar y Loja",
+        f"%   meses del año {ANIO} cubiertos por las ventas del SRI",
+        "% miembro(Nivel, Miembro), ubicado_en(Miembro, Grupo), etiqueta(Miembro, Nombre)",
         "",
         ":- discontiguous miembro/2, ubicado_en/2, etiqueta/2.",
         "",
@@ -99,7 +92,6 @@ def escribir_hechos(cantones):
     with open(os.path.join(RAIZ, "prolog", "datos_dpa.pl"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lineas) + "\n")
     return provincias
-
 
 def leer_ventas(cantones):
     """Filas del SRI de las 3 provincias, unidas con la DPA por nombre normalizado."""
@@ -127,7 +119,6 @@ def leer_ventas(cantones):
             })
     return filas, sin_cruce
 
-
 def agrupar(filas, claves, funcion):
     grupos = defaultdict(list)
     for f in filas:
@@ -138,13 +129,11 @@ def agrupar(filas, claves, funcion):
         salida.append(dict(zip(claves, k), **{f"ventas_{funcion}": round(valor, 2)}))
     return salida
 
-
 def guardar(nombre, filas):
     with open(os.path.join(PROC, nombre), "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader()
         w.writerows(filas)
-
 
 def main():
     os.makedirs(PROC, exist_ok=True)
@@ -163,7 +152,6 @@ def main():
     print(f"Cantones con ventas: {len({f['canton'] for f in filas})}")
     if sin_cruce:
         print("Sin cruce con la DPA:", sorted(sin_cruce))
-
 
 if __name__ == "__main__":
     main()

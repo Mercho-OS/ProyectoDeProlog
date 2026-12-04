@@ -1,13 +1,11 @@
 :- encoding(utf8).
-/*  preguntas.pl
-    ----------------------------------------------------------------------
-    BASE DE CONOCIMIENTO: preguntas de negocio de ejemplo.
-
-    pregunta(Id, Texto, Dimensiones, Medidas)
-    El texto es el que escribiría un usuario; las dimensiones y medidas
-    son su significado. pruebas/evaluar.pl comprueba además que la
-    gramática DCG (parser.pl) obtiene ese mismo significado del texto.
-*/
+% preguntas.pl
+% BASE DE CONOCIMIENTO: preguntas de negocio de ejemplo.
+%
+% pregunta(Id, Texto, Dimensiones, Medidas)
+% El texto es el que escribiría un usuario; las dimensiones y medidas
+% son su significado. pruebas/evaluar.pl comprueba además que la
+% gramática DCG (parser.pl) obtiene ese mismo significado del texto.
 
 pregunta(p1,  '¿Cuánto se vendió por mes y provincia?',
          [tiempo-mes, geografia-provincia], [ventas-suma]).

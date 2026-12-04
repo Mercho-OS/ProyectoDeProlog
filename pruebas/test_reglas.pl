@@ -1,10 +1,8 @@
 :- encoding(utf8).
-/*  test_reglas.pl
-    ----------------------------------------------------------------------
-    Pruebas unitarias (plunit) de los predicados principales.
-
-    Ejecutar:   swipl -g run_tests -t halt pruebas/test_reglas.pl
-*/
+% test_reglas.pl
+% Pruebas unitarias (plunit) de los predicados principales.
+%
+% Ejecutar:   swipl -g run_tests -t halt pruebas/test_reglas.pl
 
 :- use_module(library(plunit)).
 :- prolog_load_context(directory, Dir),

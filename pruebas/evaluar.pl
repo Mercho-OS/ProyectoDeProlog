@@ -1,27 +1,25 @@
 :- encoding(utf8).
-/*  evaluar.pl
-    ----------------------------------------------------------------------
-    EXPERIMENTO: ejecuta los casos de prueba con respuesta conocida y
-    compara la solución en Prolog con la línea base.
-
-    Ejecutar:   swipl pruebas/evaluar.pl
-
-    Flujo:
-      1. Usa una memoria de aprendizaje TEMPORAL (no toca prolog/aprendido.db)
-         y la vacía, para que el resultado sea siempre el mismo.
-      2. Etapa "antes": evalúa los casos solo con el conocimiento base.
-      3. Enseña el nivel trimestre (como lo haría el usuario).
-      4. Etapa "despues": evalúa los casos que dependen de lo aprendido.
-
-    Cada pregunta se procesa desde su TEXTO con la gramática DCG, igual que
-    en la interfaz.
-
-    Salidas (carpeta resultados/):
-      casos_resultados.csv   un renglón por caso
-      metricas.csv           exactitud, precisión, sensibilidad, F1 y
-                             calidad de las explicaciones por método
-      interpretacion.csv     aciertos de la gramática DCG por etapa
-*/
+% evaluar.pl
+% EXPERIMENTO: ejecuta los casos de prueba con respuesta conocida y
+% compara la solución en Prolog con la línea base.
+%
+% Ejecutar:   swipl pruebas/evaluar.pl
+%
+% Flujo:
+%  1. Usa una memoria de aprendizaje TEMPORAL (no toca prolog/aprendido.db)
+%     y la vacía, para que el resultado sea siempre el mismo.
+%  2. Etapa "antes": evalúa los casos solo con el conocimiento base.
+%  3. Enseña el nivel trimestre (como lo haría el usuario).
+%  4. Etapa "despues": evalúa los casos que dependen de lo aprendido.
+%
+% Cada pregunta se procesa desde su TEXTO con la gramática DCG, igual que
+% en la interfaz.
+%
+% Salidas (carpeta resultados/):
+%  casos_resultados.csv   un renglón por caso
+%  metricas.csv           exactitud, precisión, sensibilidad, F1 y
+%                         calidad de las explicaciones por método
+%  interpretacion.csv     aciertos de la gramática DCG por etapa
 
 :- use_module(library(csv)).
 
@@ -63,10 +61,7 @@ ensenar :-
 ensenar(nivel(D, N))       :- aprender_nivel(D, N, R), format("Aprendido nivel ~w: ~w~n", [N, R]).
 ensenar(jerarquia(F, G))   :- aprender_jerarquia(F, G, R), format("Aprendido ~w -> ~w: ~w~n", [F, G, R]).
 
-
-/* ---------------------------------------------------------------------
-   Evaluación de cada caso
-   ------------------------------------------------------------------ */
+% Evaluación de cada caso
 
 evaluar_etapa(Etapa, Filas) :-
     findall(Fila, evaluar_caso(Etapa, Fila), Filas).
@@ -95,10 +90,7 @@ escribir_casos(Filas) :-
     length(Filas, N),
     format("~w casos escritos en ~w~n", [N, Archivo]).
 
-
-/* ---------------------------------------------------------------------
-   Métricas
-   ------------------------------------------------------------------ */
+% Métricas
 
 metricas(Filas) :-
     metrica(prolog, Filas, MP),
@@ -140,10 +132,7 @@ dividir(A, B, R) :-
     Den is B,
     ( Den =:= 0 -> R = 0 ; R is round(1000 * A / Den) / 1000 ).
 
-
-/* ---------------------------------------------------------------------
-   Aciertos de la gramática DCG (texto -> significado)
-   ------------------------------------------------------------------ */
+% Aciertos de la gramática DCG (texto -> significado)
 
 interpretacion :-
     findall(fila(P, Texto, Obtenido, Esperado, Ok),

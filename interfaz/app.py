@@ -1,6 +1,5 @@
 """
 app.py  -  Interfaz del proyecto PD5 (Streamlit)
-------------------------------------------------
 La interfaz SOLO captura datos y muestra resultados. Cada acción se envía
 al servidor Prolog (prolog/servidor.pl) por HTTP/JSON, y Prolog es quien
 decide, explica y aprende.
@@ -76,17 +75,12 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
-# ----------------------------------------------------------------------
 # Comunicación con Prolog
-# ----------------------------------------------------------------------
 def get(ruta):
     return requests.get(SERVIDOR + ruta, timeout=10).json()
 
-
 def post(ruta, datos):
     return requests.post(SERVIDOR + ruta, json=datos, timeout=30).json()
-
 
 def servidor_activo():
     try:
@@ -95,27 +89,21 @@ def servidor_activo():
     except requests.RequestException:
         return False
 
-
 def mostrar_resultado(r):
     (st.success if r.get("ok") else st.error)(r["mensaje"])
 
-
 def nombre(x):
     return NOMBRES.get(x, x)
-
 
 def chips(lista, a, b):
     return "".join(f'<span class="chip">{html.escape(nombre(x[a]))} · '
                    f'{html.escape(nombre(x[b]))}</span>' for x in lista)
 
-
 def texto_pares(lista, a, b):
     return ", ".join(f"{nombre(x[a])} · {nombre(x[b])}" for x in lista) or "—"
 
-
 def etiqueta(texto):
     st.markdown(f'<div class="etiqueta">{texto}</div>', unsafe_allow_html=True)
-
 
 def tarjeta(r):
     clase = "si" if r["veredicto"] == "si" else "no"
@@ -139,10 +127,7 @@ def tarjeta(r):
             for a in r["arboles"]:
                 st.code("\n".join(a["lineas"]), language="prolog")
 
-
-# ----------------------------------------------------------------------
 # Encabezado
-# ----------------------------------------------------------------------
 st.markdown("""
 <div class="sobre">Universidad del Azuay · Programación Declarativa · PD5</div>
 <div class="titulo">¿Este resumen sirve para responder la pregunta?</div>
@@ -158,10 +143,7 @@ if not servidor_activo():
 tab_consulta, tab_catalogo, tab_aprender, tab_evaluacion = st.tabs(
     ["Consulta", "Catálogo", "Aprendizaje", "Evaluación"])
 
-
-# ----------------------------------------------------------------------
 # Consulta
-# ----------------------------------------------------------------------
 with tab_consulta:
     ejemplo = st.selectbox("Ejemplos", ["Escribir una pregunta"] + EJEMPLOS,
                            label_visibility="collapsed")
@@ -192,10 +174,7 @@ with tab_consulta:
             for r in orden:
                 tarjeta(r)
 
-
-# ----------------------------------------------------------------------
 # Catálogo
-# ----------------------------------------------------------------------
 with tab_catalogo:
     cat = get("/api/catalogo")
     etiqueta("Resúmenes")
@@ -216,10 +195,7 @@ with tab_catalogo:
                        "Reagregable": "sí" if m["reagregable"] else "no"}
                       for m in cat["medidas"]], hide_index=True, use_container_width=True)
 
-
-# ----------------------------------------------------------------------
 # Aprendizaje
-# ----------------------------------------------------------------------
 with tab_aprender:
     cat = get("/api/catalogo")
     dimensiones = [d["dimension"] for d in cat["dimensiones"]]
@@ -265,14 +241,10 @@ with tab_aprender:
     if st.button("Olvidar todo lo aprendido"):
         mostrar_resultado(post("/api/olvidar", {}))
 
-
-# ----------------------------------------------------------------------
 # Evaluación
-# ----------------------------------------------------------------------
 def swipl():
     return (os.environ.get("SWIPL") or shutil.which("swipl")
             or r"C:\Program Files\swipl\bin\swipl.exe")
-
 
 def leer_csv(nombre_archivo):
     ruta = os.path.join(RAIZ, "resultados", nombre_archivo)
@@ -280,7 +252,6 @@ def leer_csv(nombre_archivo):
         return None
     with open(ruta, encoding="utf-8") as f:
         return list(csv.DictReader(f))
-
 
 with tab_evaluacion:
     st.caption("Ejecuta en Prolog los casos con respuesta conocida (pruebas/evaluar.pl) "

@@ -1,19 +1,17 @@
 :- encoding(utf8).
-/*  aprendizaje.pl
-    ----------------------------------------------------------------------
-    APRENDIZAJE: el sistema incorpora conocimiento nuevo mientras se ejecuta
-    y lo guarda en disco para usarlo después de reiniciar.
-
-    Se usa library(persistency): cada predicado "persistent" es dinámico
-    (assert/retract) y cada cambio se escribe en el archivo aprendido.db.
-    Al volver a cargar el programa, el archivo se relee y el conocimiento
-    aprendido vuelve a estar disponible.
-
-    Lo que el usuario puede enseñar:
-      - un nivel nuevo de una dimensión          (nivel_aprendido/2)
-      - una relación nueva de la jerarquía        (sube_aprendido/2)
-      - un resumen nuevo del catálogo             (resumen_aprendido/4)
-*/
+% aprendizaje.pl
+% APRENDIZAJE: el sistema incorpora conocimiento nuevo mientras se ejecuta
+% y lo guarda en disco para usarlo después de reiniciar.
+%
+% Se usa library(persistency): cada predicado "persistent" es dinámico
+% (assert/retract) y cada cambio se escribe en el archivo aprendido.db.
+% Al volver a cargar el programa, el archivo se relee y el conocimiento
+% aprendido vuelve a estar disponible.
+%
+% Lo que el usuario puede enseñar:
+%  - un nivel nuevo de una dimensión          (nivel_aprendido/2)
+%  - una relación nueva de la jerarquía        (sube_aprendido/2)
+%  - un resumen nuevo del catálogo             (resumen_aprendido/4)
 
 :- use_module(library(persistency)).
 
@@ -29,7 +27,7 @@
    retractall(archivo_memoria(_)),
    assertz(archivo_memoria(Archivo)).
 
-%!  abrir_memoria
+%  abrir_memoria
 %   Conecta los predicados persistentes con el archivo aprendido.db.
 %   Si el archivo ya existe, se carga lo aprendido en ejecuciones previas.
 abrir_memoria :-
@@ -38,12 +36,9 @@ abrir_memoria :-
 
 :- initialization(abrir_memoria).
 
+% Aprender un nivel nuevo
 
-/* ---------------------------------------------------------------------
-   Aprender un nivel nuevo
-   ------------------------------------------------------------------ */
-
-%!  aprender_nivel(+Dimension, +Nivel, -Resultado)
+%  aprender_nivel(+Dimension, +Nivel, -Resultado)
 %   Registra que Nivel es un nivel de Dimension.
 aprender_nivel(Dimension, _, error('La dimensión no existe')) :-
     \+ dimension(Dimension), !.
@@ -52,12 +47,9 @@ aprender_nivel(_, Nivel, error('Ese nivel ya existe')) :-
 aprender_nivel(Dimension, Nivel, ok) :-
     assert_nivel_aprendido(Dimension, Nivel).
 
+% Aprender una relación de la jerarquía:  Fino se agrega en Grueso
 
-/* ---------------------------------------------------------------------
-   Aprender una relación de la jerarquía:  Fino se agrega en Grueso
-   ------------------------------------------------------------------ */
-
-%!  aprender_jerarquia(+Fino, +Grueso, -Resultado)
+%  aprender_jerarquia(+Fino, +Grueso, -Resultado)
 %   Valida la relación antes de guardarla:
 %     - los dos niveles existen y son de la misma dimensión,
 %     - la relación no existe todavía,
@@ -72,12 +64,9 @@ aprender_jerarquia(Fino, Grueso, error('La relación crearía un ciclo en la jer
 aprender_jerarquia(Fino, Grueso, ok) :-
     assert_sube_aprendido(Fino, Grueso).
 
+% Aprender un resumen nuevo
 
-/* ---------------------------------------------------------------------
-   Aprender un resumen nuevo
-   ------------------------------------------------------------------ */
-
-%!  aprender_resumen(+Id, +Descripcion, +Dimensiones, +Medidas, -Resultado)
+%  aprender_resumen(+Id, +Descripcion, +Dimensiones, +Medidas, -Resultado)
 %   Dimensiones: lista Dimension-Nivel.   Medidas: lista Medida-Funcion.
 aprender_resumen(Id, _, _, _, error('Ya existe un resumen con ese identificador')) :-
     resumen(Id, _, _, _), !.
@@ -92,10 +81,7 @@ aprender_resumen(_, _, _, Meds, error('Alguna medida o función no existe')) :-
 aprender_resumen(Id, Desc, Dims, Meds, ok) :-
     assert_resumen_aprendido(Id, Desc, Dims, Meds).
 
-
-/* ---------------------------------------------------------------------
-   Olvidar (retract): útil para repetir la demostración desde cero
-   ------------------------------------------------------------------ */
+% Olvidar (retract): útil para repetir la demostración desde cero
 
 olvidar_resumen(Id) :-
     retractall_resumen_aprendido(Id, _, _, _).

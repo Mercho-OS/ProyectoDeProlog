@@ -1,9 +1,7 @@
 :- encoding(utf8).
-/*  explicacion.pl
-    ----------------------------------------------------------------------
-    EXPLICACIÓN: convierte los motivos de la decisión en frases en español.
-    La interfaz solo muestra estas frases; no decide nada.
-*/
+% explicacion.pl
+% EXPLICACIÓN: convierte los motivos de la decisión en frases en español.
+% La interfaz solo muestra estas frases; no decide nada.
 
 %  nombre(Nivel, Singular, Plural): cómo se escribe cada nivel.
 nombre(dia,       'día',       'días').
@@ -28,11 +26,11 @@ singular(X, X).                       % niveles aprendidos: se usa el átomo
 plural(X, P)   :- nombre(X, _, P), !.
 plural(X, P)   :- atom_concat(X, s, P).
 
-%!  veredicto_texto(+Veredicto, -Texto)
+%  veredicto_texto(+Veredicto, -Texto)
 veredicto_texto(si, 'Sí: este resumen sirve para responder la pregunta.').
 veredicto_texto(no, 'No: este resumen no sirve para responder la pregunta.').
 
-%!  texto_motivo(+Motivo, -Texto)
+%  texto_motivo(+Motivo, -Texto)
 texto_motivo(si(mismo_nivel(D, N)), T) :-
     singular(D, Ds), singular(N, Ns),
     format(atom(T), 'En ~w, la pregunta pide «~w» y el resumen ya está por ~w: se usa tal cual.', [Ds, Ns, Ns]).
@@ -68,12 +66,12 @@ texto_motivo(no(no_reagregable(M, F)), T) :-
     singular(F, Fs), plural(F, Fp),
     format(atom(T), 'El resumen guarda «~w» con la función ~w, pero hay que volver a agregar y calcular ~w de ~w no da el valor exacto.', [M, Fs, Fs, Fp]).
 
-%!  texto_camino(+Camino, -Texto)    [dia, mes, anio] -> 'día → mes → año'
+%  texto_camino(+Camino, -Texto)    [dia, mes, anio] -> 'día → mes → año'
 texto_camino(Camino, Texto) :-
     maplist(singular, Camino, Nombres),          % ORDEN SUPERIOR
     atomic_list_concat(Nombres, ' → ', Texto).
 
-%!  ejemplo(+NivelFino, +NivelGrueso, -Texto)
+%  ejemplo(+NivelFino, +NivelGrueso, -Texto)
 %   Busca en los DATOS un miembro real que ilustre la agregación.
 ejemplo(NR, NP, Texto) :-
     miembro(NR, X), pertenece_a(X, Y), miembro(NP, Y), !,
@@ -84,6 +82,6 @@ ejemplo(_, _, '').
 nombre_miembro(X, N) :- etiqueta(X, N), !.
 nombre_miembro(X, X).
 
-%!  explicar(+Motivos, -Textos)
+%  explicar(+Motivos, -Textos)
 explicar(Motivos, Textos) :-
     maplist(texto_motivo, Motivos, Textos).

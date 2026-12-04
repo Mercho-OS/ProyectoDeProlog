@@ -1,23 +1,21 @@
 :- encoding(utf8).
-/*  servidor.pl
-    ----------------------------------------------------------------------
-    SERVIDOR HTTP: expone el sistema Prolog como un servicio que responde
-    en JSON. La interfaz (Streamlit) solo envía la pregunta o los datos a
-    aprender y muestra lo que este servidor devuelve. Toda la lógica está
-    en los archivos .pl.
-
-    Ejecutar:   swipl prolog/servidor.pl          (puerto 8085)
-
-    Rutas:
-      GET  /api/catalogo            resúmenes, dimensiones y jerarquías
-      POST /api/consultar           {"texto": "ventas por mes y provincia"}
-      POST /api/aprender/nivel      {"dimension": "tiempo", "nivel": "trimestre"}
-      POST /api/aprender/jerarquia  {"fino": "mes", "grueso": "trimestre"}
-      POST /api/aprender/resumen    {"id": "r6", "descripcion": "...",
-                                     "dimensiones": [{"dimension": "tiempo", "nivel": "anio"}],
-                                     "medidas": [{"medida": "ventas", "funcion": "suma"}]}
-      POST /api/olvidar             borra todo lo aprendido
-*/
+% servidor.pl
+% SERVIDOR HTTP: expone el sistema Prolog como un servicio que responde
+% en JSON. La interfaz (Streamlit) solo envía la pregunta o los datos a
+% aprender y muestra lo que este servidor devuelve. Toda la lógica está
+% en los archivos .pl.
+%
+% Ejecutar:   swipl prolog/servidor.pl          (puerto 8085)
+%
+% Rutas:
+%  GET  /api/catalogo            resúmenes, dimensiones y jerarquías
+%  POST /api/consultar           {"texto": "ventas por mes y provincia"}
+%  POST /api/aprender/nivel      {"dimension": "tiempo", "nivel": "trimestre"}
+%  POST /api/aprender/jerarquia  {"fino": "mes", "grueso": "trimestre"}
+%  POST /api/aprender/resumen    {"id": "r6", "descripcion": "...",
+%                                 "dimensiones": [{"dimension": "tiempo", "nivel": "anio"}],
+%                                 "medidas": [{"medida": "ventas", "funcion": "suma"}]}
+%  POST /api/olvidar             borra todo lo aprendido
 
 :- use_module(library(http/thread_httpd)).
 :- use_module(library(http/http_dispatch)).
@@ -34,10 +32,7 @@ puerto(8085).
 :- http_handler(root(api/aprender/resumen),   api_resumen,     [method(post)]).
 :- http_handler(root(api/olvidar),            api_olvidar,     [method(post)]).
 
-
-/* ---------------------------------------------------------------------
-   Consultar: ¿qué resúmenes sirven para esta pregunta?
-   ------------------------------------------------------------------ */
+% Consultar: ¿qué resúmenes sirven para esta pregunta?
 
 api_consultar(Request) :-
     http_read_json_dict(Request, Entrada),
@@ -88,10 +83,7 @@ arbol_de_motivos(Motivos, _{ meta: Meta, lineas: Lineas }) :-
     format(atom(Meta), 'se_agrega_en(~w, ~w)', [Fino, Grueso]),
     por_que(se_agrega_en(Fino, Grueso), Lineas).
 
-
-/* ---------------------------------------------------------------------
-   Catálogo
-   ------------------------------------------------------------------ */
+% Catálogo
 
 api_catalogo(_Request) :-
     findall(_{ id: Id, descripcion: D, dimensiones: DJ, medidas: MJ, origen: O },
@@ -112,10 +104,7 @@ api_catalogo(_Request) :-
     reply_json_dict(_{ resumenes: Resumenes, dimensiones: Dimensiones,
                        jerarquia: Jerarquia, medidas: Medidas }).
 
-
-/* ---------------------------------------------------------------------
-   Aprendizaje
-   ------------------------------------------------------------------ */
+% Aprendizaje
 
 api_nivel(Request) :-
     http_read_json_dict(Request, E),
@@ -157,10 +146,7 @@ normalizar(Texto, Atomo) :-
     tokens(Texto, Tokens),
     atomic_list_concat(Tokens, '_', Atomo).
 
-
-/* ---------------------------------------------------------------------
-   Utilidades
-   ------------------------------------------------------------------ */
+% Utilidades
 
 %  pares_json(+Pares, +ClaveA, +ClaveB, -Dicts)  [a-b] -> [{ClaveA: a, ClaveB: b}]
 pares_json(Pares, KA, KB, Dicts) :-
@@ -168,10 +154,7 @@ pares_json(Pares, KA, KB, Dicts) :-
 par_json(KA, KB, A-B, Dict) :-
     dict_pairs(Dict, _, [KA-A, KB-B]).
 
-
-/* ---------------------------------------------------------------------
-   Arranque
-   ------------------------------------------------------------------ */
+% Arranque
 
 iniciar :-
     puerto(P),

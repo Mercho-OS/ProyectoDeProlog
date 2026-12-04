@@ -83,7 +83,7 @@ Ejemplo del ciclo de aprendizaje:
 4. Repetir la pregunta: ahora el resumen r1 (mes y cantón) sirve, porque cada mes se agrega en su trimestre.
 
 **Consola de Prolog** (sin interfaz): `swipl prolog/cargar.pl`. Las consultas de
-ejemplo están en `docs/EVIDENCIA.md`, por ejemplo `?- se_agrega_en(dia, X).`
+ejemplo están en `documentacion/EVIDENCIA.md`, por ejemplo `?- se_agrega_en(dia, X).`
 
 ## Reproducir los resultados del artículo
 
@@ -134,23 +134,27 @@ prolog/
 interfaz/app.py     interfaz Streamlit
 pruebas/            casos.pl (65 casos), evaluar.pl, test_reglas.pl (plunit)
 scripts/            preparar_datos.py, verificar_exactitud.py
-datos/              originales/ (INEC, SRI), procesados/, FUENTES.md
+datos/              originales/ (INEC, SRI) y procesados/ (resúmenes calculados)
 resultados/         casos_resultados.csv, metricas.csv, interpretacion.csv,
                     exactitud.csv, memoria_evaluacion.db (lo aprendido en la evaluación)
-docs/               EVIDENCIA.md (características declarativas: predicado, archivo y línea)
+articulo/           artículo LNCS (.docx) y figuras/ (Fig. 1 y su script)
+documentacion/      FUENTES.md (datos y enlaces), EVIDENCIA.md (características
+                    declarativas con archivo:línea), ARTICULO.md (pendientes del
+                    artículo), diccionario de datos del SRI
 ```
 
 ## Datos
 
-Las fuentes, URLs, fechas de descarga y licencias están en `datos/FUENTES.md`:
-- **INEC:** División Político-Administrativa 2026.
-- **SRI:** ventas declaradas en el formulario 104, año 2023, licencia CC-BY.
-
-Para mantener la base de conocimiento pequeña se usan solo Azuay, Cañar y Loja
+Se usan la División Político-Administrativa 2026 del INEC y las ventas 2023
+del SRI. Las fuentes, enlaces, fechas y licencias están en
+`documentacion/FUENTES.md`. Para mantener la base de conocimiento pequeña se usan solo Azuay, Cañar y Loja
 (7 959 filas del SRI y 38 cantones). Por eso el nivel *país* del resumen r3
 representa el total de esas tres provincias.
 
 ## Aprendizaje
 
-La evaluación usa su propia memoria (`resultados/memoria_evaluacion.db`), así que
-no toca la de la demo.
+Lo que se enseña en la pestaña **Aprendizaje** se guarda en `prolog/aprendido.db`.
+Ese archivo no viene en el repositorio: el programa lo crea la primera vez que
+aprende algo y lo vuelve a leer al reiniciar. El conocimiento aprendido que se
+usó en los resultados está en `resultados/memoria_evaluacion.db`; la
+evaluación usa esa memoria propia, así que no toca la de la demo.

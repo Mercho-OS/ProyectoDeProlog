@@ -1,17 +1,15 @@
 :- encoding(utf8).
-/*  catalogo.pl
-    ----------------------------------------------------------------------
-    BASE DE CONOCIMIENTO: catálogo de resúmenes ya preparados.
-
-    resumen_base(Id, Descripcion, Dimensiones, Medidas)
-      Dimensiones: lista Dimension-Nivel
-      Medidas:     lista Medida-Funcion
-
-    Los resúmenes describen tablas reales calculadas a partir de las
-    ventas declaradas al SRI en 2023 por las provincias de Azuay, Cañar y
-    Loja (alcance del estudio). Ver datos/FUENTES.md y
-    scripts/preparar_datos.py, que genera los CSV en datos/procesados/).
-*/
+% catalogo.pl
+% BASE DE CONOCIMIENTO: catálogo de resúmenes ya preparados.
+%
+% resumen_base(Id, Descripcion, Dimensiones, Medidas)
+%  Dimensiones: lista Dimension-Nivel
+%  Medidas:     lista Medida-Funcion
+%
+% Los resúmenes describen tablas reales calculadas a partir de las
+% ventas declaradas al SRI en 2023 por las provincias de Azuay, Cañar y
+% Loja (alcance del estudio). Ver documentacion/FUENTES.md y
+% scripts/preparar_datos.py, que genera los CSV en datos/procesados/).
 
 resumen_base(r1, 'Ventas por mes y cantón',
              [tiempo-mes, geografia-canton],  [ventas-suma]).

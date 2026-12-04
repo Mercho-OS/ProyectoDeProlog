@@ -1,23 +1,21 @@
 :- encoding(utf8).
-/*  parser.pl
-    ----------------------------------------------------------------------
-    GRAMÁTICA DCG: convierte una pregunta en español en la representación
-    que usan las reglas.
+% parser.pl
+% GRAMÁTICA DCG: convierte una pregunta en español en la representación
+% que usan las reglas.
+%
+%  "¿Cuánto se vendió por mes y provincia?"
+%      ->  Dimensiones = [tiempo-mes, geografia-provincia]
+%          Medidas     = [ventas-suma]
+%
+% Si la pregunta usa un nivel que el sistema no conoce, se marca como
+% desconocida-Nivel para que el usuario pueda enseñarlo.
 
-      "¿Cuánto se vendió por mes y provincia?"
-          ->  Dimensiones = [tiempo-mes, geografia-provincia]
-              Medidas     = [ventas-suma]
-
-    Si la pregunta usa un nivel que el sistema no conoce, se marca como
-    desconocida-Nivel para que el usuario pueda enseñarlo.
-*/
-
-%!  interpretar(+Texto, -Dimensiones, -Medidas)
+%  interpretar(+Texto, -Dimensiones, -Medidas)
 interpretar(Texto, Dims, Meds) :-
     tokens(Texto, Tokens),
     phrase(consulta(Dims, Meds), Tokens), !.
 
-%!  tokens(+Texto, -Tokens)
+%  tokens(+Texto, -Tokens)
 %   Minúsculas, sin tildes ni signos de puntuación.
 tokens(Texto, Tokens) :-
     string_lower(Texto, Min),
@@ -37,10 +35,7 @@ sin_tilde('ü', u) :- !.
 sin_tilde('ñ', n) :- !.
 sin_tilde(C, C).
 
-
-/* ---------------------------------------------------------------------
-   Gramática
-   ------------------------------------------------------------------ */
+% Gramática
 
 consulta(Dims, [Med]) -->
     relleno, medida(Med), relleno, [por], dimensiones(Dims).
@@ -103,7 +98,7 @@ articulo --> [la].
 separador_palabra(y).
 separador_palabra(e).
 
-%!  palabra_nivel(+Palabra, -Nivel)
+%  palabra_nivel(+Palabra, -Nivel)
 %   Acepta el nivel en singular, en plural y algunos sinónimos.
 palabra_nivel(P, N) :- sinonimo(P, N).
 palabra_nivel(P, N) :- nivel(_, N), forma_de(N, P).

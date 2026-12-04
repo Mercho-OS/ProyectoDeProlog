@@ -1,6 +1,5 @@
 """
 verificar_exactitud.py
-----------------------
 Comprobación NUMÉRICA, con los datos reales del SRI, de las dos ideas en
 las que se apoyan las reglas de Prolog:
 
@@ -27,18 +26,15 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROC = os.path.join(RAIZ, "datos", "procesados")
 SALIDA = os.path.join(RAIZ, "resultados")
 
-
 def leer(nombre):
     with open(os.path.join(PROC, nombre), encoding="utf-8") as f:
         return list(csv.DictReader(f))
-
 
 def provincia_de_canton():
     """Lee ubicado_en(canton, provincia) de los hechos de Prolog."""
     texto = open(os.path.join(RAIZ, "prolog", "datos_dpa.pl"), encoding="utf-8").read()
     pares = re.findall(r"miembro\(canton, '([^']+)'\)\.\s+ubicado_en\('[^']+', '([^']+)'\)", texto)
     return dict(pares)
-
 
 def main():
     os.makedirs(SALIDA, exist_ok=True)
@@ -85,7 +81,6 @@ def main():
         w.writerows(resultado)
     for r in resultado:
         print(r)
-
 
 if __name__ == "__main__":
     main()

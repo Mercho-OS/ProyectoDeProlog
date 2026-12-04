@@ -1,24 +1,22 @@
 :- encoding(utf8).
-/*  casos.pl
-    ----------------------------------------------------------------------
-    CASOS DE PRUEBA CON RESPUESTA CONOCIDA.
-
-    caso(Etapa, Pregunta, Resumen, VeredictoEsperado, MotivoEsperado)
-
-    - Etapa: antes   -> solo con el conocimiento base
-             despues -> después de enseñar el nivel "trimestre"
-               (tiempo: mes -> trimestre -> año)
-    - MotivoEsperado es un PATRÓN: la explicación es correcta si alguno
-      de los motivos de Prolog UNIFICA con él. Por ejemplo
-      no(nivel_mas_fino(tiempo, _, _)) acepta cualquier par de niveles.
-
-    Las respuestas esperadas se etiquetaron a mano, razonando sobre el
-    significado de cada resumen, antes de ejecutar el sistema.
-
-    Resúmenes:  r1 mes·cantón·suma      r2 año·provincia·suma
-                r3 mes·país·suma        r4 mes·cantón·promedio
-                r5 cantón·suma
-*/
+% casos.pl
+% CASOS DE PRUEBA CON RESPUESTA CONOCIDA.
+%
+% caso(Etapa, Pregunta, Resumen, VeredictoEsperado, MotivoEsperado)
+%
+% - Etapa: antes   -> solo con el conocimiento base
+%         despues -> después de enseñar el nivel "trimestre"
+%           (tiempo: mes -> trimestre -> año)
+% - MotivoEsperado es un PATRÓN: la explicación es correcta si alguno
+%  de los motivos de Prolog UNIFICA con él. Por ejemplo
+%  no(nivel_mas_fino(tiempo, _, _)) acepta cualquier par de niveles.
+%
+% Las respuestas esperadas se etiquetaron a mano, razonando sobre el
+% significado de cada resumen, antes de ejecutar el sistema.
+%
+% Resúmenes:  r1 mes·cantón·suma      r2 año·provincia·suma
+%            r3 mes·país·suma        r4 mes·cantón·promedio
+%            r5 cantón·suma
 
 % p1: ventas por mes y provincia
 caso(antes, p1, r1, si, si(sube(geografia, _, _, _))).
