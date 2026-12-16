@@ -38,7 +38,7 @@ def provincia_de_canton():
 
 def main():
     os.makedirs(SALIDA, exist_ok=True)
-    filas = leer("ventas_austro_2023.csv")
+    filas = leer("ventas_ecuador_2023.csv")
     r1 = leer("r1_ventas_mes_canton.csv")
     r2 = {r["provincia"]: float(r["ventas_suma"]) for r in leer("r2_ventas_anio_provincia.csv")}
     r4 = leer("r4_promedio_mes_canton.csv")
