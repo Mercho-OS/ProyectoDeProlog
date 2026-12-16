@@ -121,11 +121,40 @@ revisar_medidas([M-F|Resto], MedsR, Reagrega, [Motivo|Motivos]) :-
     revisar_medida(M, F, MedsR, Reagrega, Motivo),
     revisar_medidas(Resto, MedsR, Reagrega, Motivos).
 
+revisar_medida(M, F, MedsR, Reagrega, si(medida_ok(M, F, Reagrega))) :-
+    disponible(M, F, MedsR, Reagrega), !.
+revisar_medida(M, F, MedsR, Reagrega, si(medida_derivada(M, F, Formula, Reagrega))) :-
+    derivable(M, F, MedsR, Reagrega, Formula), !.
 revisar_medida(M, F, MedsR, _, no(falta_medida(M, F))) :-
     \+ memberchk(M-F, MedsR), !.
-revisar_medida(M, F, _, true, no(no_reagregable(M, F))) :-
-    \+ reagregable(F), !.
-revisar_medida(M, F, _, Reagrega, si(medida_ok(M, F, Reagrega))).
+revisar_medida(M, F, _, true, no(no_reagregable(M, F))).
+
+%  disponible(+M, +F, +MedsR, +Reagrega)
+%   El resumen guarda M con la funcion F y se puede usar: o no hay que
+%   volver a agregar, o la funcion es reagregable.
+disponible(M, F, MedsR, Reagrega) :-
+    memberchk(M-F, MedsR),
+    ( Reagrega == false -> true ; reagregable(F) ).
+
+% MEDIDAS DERIVADAS (version 2)
+
+%  derivable(+M, +F, +MedsR, +Reagrega, -Formula)
+%   M con la funcion F se puede CALCULAR con lo que guarda el resumen:
+%   existe una formula (derivada/3) cuyos componentes se pueden obtener.
+derivable(M, F, MedsR, Reagrega, Formula) :-
+    derivada(F, Componentes, Formula),
+    componentes_disponibles(Componentes, M, MedsR, Reagrega).
+
+%  componentes_disponibles(+Componentes, +M, +MedsR, +Reagrega)
+%   RECURSIVIDAD sobre listas (y sobre la definicion): cada componente
+%   esta guardado en el resumen o, a su vez, se puede derivar.
+componentes_disponibles([], _, _, _).                     % caso base
+componentes_disponibles([F|Fs], M, MedsR, Reagrega) :-     % caso recursivo
+    (   disponible(M, F, MedsR, Reagrega)
+    ->  true
+    ;   derivable(M, F, MedsR, Reagrega, _)
+    ),
+    componentes_disponibles(Fs, M, MedsR, Reagrega).
 
 % Consultas sobre el catalogo
 
@@ -159,6 +188,7 @@ costo(Motivos, Costo) :-
 costo_motivo(si(sube(_, _, _, Camino)), C0, C) :- !,
     length(Camino, L), C is C0 + L - 1.
 costo_motivo(si(se_suma_todo(_, _)), C0, C) :- !, C is C0 + 1.
+costo_motivo(si(medida_derivada(_, _, _, _)), C0, C) :- !, C is C0 + 1.
 costo_motivo(_, C, C).
 
 %  mejor_resumen(+DimsP, +MedsP, -Id)

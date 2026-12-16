@@ -48,6 +48,12 @@ texto_motivo(si(medida_ok(M, F, false)), T) :-
 texto_motivo(si(medida_ok(M, F, true)), T) :-
     singular(F, Fs),
     format(atom(T), 'La medida "~w" usa la funcion ~w, que se puede volver a agregar sin perder exactitud.', [M, Fs]).
+texto_motivo(si(medida_derivada(M, F, Formula, false)), T) :-
+    singular(F, Fs),
+    format(atom(T), 'El resumen no guarda "~w" con la funcion ~w, pero se calcula exactamente como ~w.', [M, Fs, Formula]).
+texto_motivo(si(medida_derivada(M, F, Formula, true)), T) :-
+    singular(F, Fs),
+    format(atom(T), 'El resumen no guarda "~w" con la funcion ~w, pero se calcula exactamente como ~w: primero se vuelven a agregar sus componentes, que si son reagregables, y luego se divide.', [M, Fs, Formula]).
 texto_motivo(no(falta_dimension(D)), T) :-
     singular(D, Ds),
     format(atom(T), 'La pregunta pide ~w, pero esa dimension no esta en el resumen.', [Ds]).

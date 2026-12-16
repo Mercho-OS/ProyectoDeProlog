@@ -31,3 +31,11 @@ reagregable(suma).
 reagregable(conteo).
 reagregable(maximo).
 reagregable(minimo).
+
+%  derivada(Funcion, Componentes, Formula)
+%   MEDIDAS DERIVADAS (version 2): una funcion que no se puede volver a
+%   agregar puede calcularse de forma EXACTA a partir de otras que si se
+%   pueden. El promedio de promedios se equivoca, pero
+%     promedio total = suma total / conteo total
+%   y la suma y el conteo si se reagregan sin perder exactitud.
+derivada(promedio, [suma, conteo], 'suma / conteo').

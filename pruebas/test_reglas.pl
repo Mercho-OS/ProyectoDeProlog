@@ -50,6 +50,13 @@ test(promedio_no_se_reagrega, [true(V == no)]) :-
 test(promedio_mismo_nivel_si, [true(V == si)]) :-
     evaluar([tiempo-mes, geografia-canton], [ventas-promedio],
             [geografia-canton, tiempo-mes], [ventas-promedio], V, _).
+test(promedio_derivado_exacto, [true(V == si)]) :-
+    evaluar([tiempo-mes, geografia-canton], [ventas-suma, ventas-conteo],
+            [geografia-provincia], [ventas-promedio], V, Motivos),
+    memberchk(si(medida_derivada(ventas, promedio, _, true)), Motivos).
+test(promedio_sin_conteo_no, [true(V == no)]) :-
+    evaluar([tiempo-mes, geografia-canton], [ventas-suma],
+            [geografia-provincia], [ventas-promedio], V, _).
 test(mejor_resumen, [true(R == r3)]) :-
     mejor_resumen([geografia-pais], [ventas-suma], R).
 test(linea_base_solo_exacto, [true(V == no)]) :-
