@@ -15,6 +15,7 @@
 %  POST /api/aprender/resumen    {"id": "r6", "descripcion": "...",
 %                                 "dimensiones": [{"dimension": "tiempo", "nivel": "anio"}],
 %                                 "medidas": [{"medida": "ventas", "funcion": "suma"}]}
+%  POST /api/aprender/alias      {"alias": "sto domingo", "destino": "santo domingo de los tsachilas"}
 %  POST /api/olvidar             borra todo lo aprendido
 
 :- use_module(library(http/thread_httpd)).
@@ -30,6 +31,7 @@ puerto(8085).
 :- http_handler(root(api/aprender/nivel),     api_nivel,       [method(post)]).
 :- http_handler(root(api/aprender/jerarquia), api_jerarquia,   [method(post)]).
 :- http_handler(root(api/aprender/resumen),   api_resumen,     [method(post)]).
+:- http_handler(root(api/aprender/alias),     api_alias,       [method(post)]).
 :- http_handler(root(api/olvidar),            api_olvidar,     [method(post)]).
 
 % Consultar: que resumenes sirven para esta pregunta?
@@ -37,15 +39,17 @@ puerto(8085).
 api_consultar(Request) :-
     http_read_json_dict(Request, Entrada),
     atom_string(Texto, Entrada.texto),
-    (   interpretar(Texto, Dims, Meds)
-    ->  findall(R, resultado_resumen(Dims, Meds, R), Resultados),
-        resumenes_que_sirven(Dims, Meds, Sirven),
+    (   interpretar(Texto, Dims, Meds, Filtros)
+    ->  findall(R, resultado_resumen(Dims, Meds, Filtros, R), Resultados),
+        resumenes_que_sirven(Dims, Meds, Filtros, Sirven),
         (   Sirven = [Mejor|_] -> true ; Mejor = null ),
         pares_json(Dims, dimension, nivel, DimsJ),
         pares_json(Meds, medida, funcion, MedsJ),
+        maplist(filtro_json, Filtros, FiltrosJ),
         reply_json_dict(_{ entendida: true,
                            dimensiones: DimsJ,
                            medidas: MedsJ,
+                           filtros: FiltrosJ,
                            mejor: Mejor,
                            sirven: Sirven,
                            resultados: Resultados })
@@ -53,8 +57,13 @@ api_consultar(Request) :-
                            mensaje: "No entendi la pregunta. Escribela asi: 'ventas por mes y provincia'." })
     ).
 
-%  resultado_resumen(+Dims, +Meds, -Dict): veredicto y explicacion de un resumen
-resultado_resumen(Dims, Meds, _{ id: Id,
+%  filtro_json(+Filtro, -Dict): como se muestra un filtro en la interfaz
+filtro_json(filtro(D, N, V), _{ dimension: D, nivel: N, valor: Nombre, conocido: true }) :-
+    nombre_miembro(V, Nombre).
+filtro_json(desconocido(T), _{ dimension: null, nivel: null, valor: T, conocido: false }).
+
+%  resultado_resumen(+Dims, +Meds, +Filtros, -Dict): veredicto y explicacion de un resumen
+resultado_resumen(Dims, Meds, Filtros, _{ id: Id,
                                  descripcion: Desc,
                                  dimensiones: DimsJ,
                                  medidas: MedsJ,
@@ -64,11 +73,11 @@ resultado_resumen(Dims, Meds, _{ id: Id,
                                  arboles: Arboles,
                                  linea_base: VB }) :-
     resumen(Id, Desc, DimsR, MedsR),
-    evaluar(DimsR, MedsR, Dims, Meds, V, Motivos),
-    linea_base(DimsR, MedsR, Dims, Meds, VB),
+    evaluar(DimsR, MedsR, Dims, Meds, Filtros, V, Motivos),
+    linea_base(DimsR, MedsR, Dims, Meds, Filtros, VB),
     veredicto_texto(V, Conclusion),
     maplist(motivo_json, Motivos, Explicacion),
-    findall(A, arbol_de_motivos(Motivos, A), Arboles),
+    findall(A, arbol_de_motivos(Motivos, MedsR, A), Arboles),
     pares_json(DimsR, dimension, nivel, DimsJ),
     pares_json(MedsR, medida, funcion, MedsJ).
 
@@ -76,12 +85,21 @@ motivo_json(Motivo, _{ cumple: Cumple, texto: Texto }) :-
     ( Motivo = si(_) -> Cumple = true ; Cumple = false ),
     texto_motivo(Motivo, Texto).
 
-%  Para cada subida de nivel, el arbol de prueba del meta-interprete.
-arbol_de_motivos(Motivos, _{ meta: Meta, lineas: Lineas }) :-
-    member(si(sube(_, Fino, Grueso, _)), Motivos),
+%  arbol_de_motivos(+Motivos, +MedsR, -Dict)
+%   El arbol de prueba del meta-interprete para cada subida de nivel,
+%   cada filtro sobre un nivel mas fino (version 2) y cada medida
+%   derivada (version 2).
+arbol_de_motivos(Motivos, _, _{ meta: Meta, lineas: Lineas }) :-
+    (   member(si(sube(_, Fino, Grueso, _)), Motivos)
+    ;   member(si(filtro_aplica(_, Fino, Grueso, _, _)), Motivos)
+    ),
     Fino \== Grueso,
     format(atom(Meta), 'se_agrega_en(~w, ~w)', [Fino, Grueso]),
     por_que(se_agrega_en(Fino, Grueso), Lineas).
+arbol_de_motivos(Motivos, MedsR, _{ meta: Meta, lineas: Lineas }) :-
+    member(si(medida_derivada(M, F, _, Reagrega)), Motivos),
+    format(atom(Meta), 'derivable(~w, ~w, ~w, ~w, Formula)', [M, F, MedsR, Reagrega]),
+    por_que(derivable(M, F, MedsR, Reagrega, _), Lineas).
 
 % Catalogo
 
@@ -101,8 +119,18 @@ api_catalogo(_Request) :-
     findall(_{ medida: M, funcion: F, reagregable: R },
             ( medida(M), funcion(F), ( reagregable(F) -> R = true ; R = false ) ),
             Medidas),
+    findall(_{ funcion: F, formula: Formula }, derivada(F, _, Formula), Derivadas),
+    findall(_{ nivel: N, cantidad: C },
+            ( member(N, [pais, provincia, canton, anio, mes]),
+              aggregate_all(count, miembro(N, _), C) ),
+            Miembros),
+    findall(_{ alias: A, valor: Nombre },
+            ( alias_aprendido(A, M), nombre_miembro(M, Nombre) ),
+            Alias),
     reply_json_dict(_{ resumenes: Resumenes, dimensiones: Dimensiones,
-                       jerarquia: Jerarquia, medidas: Medidas }).
+                       jerarquia: Jerarquia, medidas: Medidas,
+                       derivadas: Derivadas, miembros: Miembros,
+                       alias: Alias }).
 
 % Aprendizaje
 
@@ -127,6 +155,12 @@ api_resumen(Request) :-
     aprender_resumen(Id, Desc, Dims, Meds, R),
     responder_resultado(R).
 
+api_alias(Request) :-
+    http_read_json_dict(Request, E),
+    texto_normal(E.alias, A), texto_normal(E.destino, D),
+    aprender_alias(A, D, R),
+    responder_resultado(R).
+
 api_olvidar(_Request) :-
     olvidar_todo,
     db_sync(gc(always)),
@@ -145,6 +179,11 @@ responder_resultado(error(Mensaje)) :-
 normalizar(Texto, Atomo) :-
     tokens(Texto, Tokens),
     atomic_list_concat(Tokens, '_', Atomo).
+
+%  texto_normal(+Texto, -Atomo): como lo lee la gramatica ("Sto. Domingo" -> 'sto domingo')
+texto_normal(Texto, Atomo) :-
+    tokens(Texto, Tokens),
+    atomic_list_concat(Tokens, ' ', Atomo).
 
 % Utilidades
 

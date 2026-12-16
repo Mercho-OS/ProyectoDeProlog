@@ -27,6 +27,10 @@ EJEMPLOS = [
     "Promedio de ventas por provincia",
     "Ventas por trimestre y provincia",
     "Ventas totales",
+    "Ventas por mes en Azuay",
+    "Ventas por año en el cantón Cuenca",
+    "Venta promedio por cantón en la provincia de Loja",
+    "Ventas por mes en Sto. Domingo",
 ]
 
 NOMBRES = {"dia": "día", "anio": "año", "canton": "cantón", "pais": "país",
@@ -72,6 +76,8 @@ st.markdown("""
   .motivos li.no:before {background: #9B3B3B;}
   .resumen-linea {font-size: .92rem; color: #2B3442; margin: .2rem 0 1rem 0;}
   .resumen-linea b {color: #1A2332;}
+  .chip.filtro {background: #EEF3F8; border-color: #D3DEEA;}
+  .chip.desconocido {background: #F6ECEC; border-color: #E8CFCF; color: #9B3B3B;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -98,6 +104,19 @@ def nombre(x):
 def chips(lista, a, b):
     return "".join(f'<span class="chip">{html.escape(nombre(x[a]))} · '
                    f'{html.escape(nombre(x[b]))}</span>' for x in lista)
+
+def chips_filtros(filtros):
+    salida = ""
+    for f in filtros:
+        if f["conocido"]:
+            salida += (f'<span class="chip filtro">filtro · {html.escape(nombre(f["nivel"]))} = '
+                       f'{html.escape(f["valor"])}</span>')
+        else:
+            salida += f'<span class="chip desconocido">filtro · ¿{html.escape(f["valor"])}?</span>'
+    return salida
+
+def bonito(atomo):
+    return atomo.replace("_", " ").title()
 
 def texto_pares(lista, a, b):
     return ", ".join(f"{nombre(x[a])} · {nombre(x[b])}" for x in lista) or "—"
@@ -162,7 +181,8 @@ with tab_consulta:
         else:
             etiqueta("Interpretación")
             st.markdown(chips(resp["dimensiones"], "dimension", "nivel")
-                        + chips(resp["medidas"], "medida", "funcion"), unsafe_allow_html=True)
+                        + chips(resp["medidas"], "medida", "funcion")
+                        + chips_filtros(resp.get("filtros", [])), unsafe_allow_html=True)
             if resp["sirven"]:
                 linea = (f"Sirven <b>{len(resp['sirven'])}</b> de {len(resp['resultados'])} resúmenes. "
                          f"El más cercano a la pregunta es <b>{resp['mejor']}</b>.")
@@ -191,9 +211,14 @@ with tab_catalogo:
                      hide_index=True, use_container_width=True)
     with c2:
         etiqueta("Funciones de agregación")
+        formulas = {d["funcion"]: d["formula"] for d in cat.get("derivadas", [])}
         st.dataframe([{"Función": nombre(m["funcion"]),
-                       "Reagregable": "sí" if m["reagregable"] else "no"}
+                       "Reagregable": "sí" if m["reagregable"] else "no",
+                       "Se calcula como": formulas.get(m["funcion"], "")}
                       for m in cat["medidas"]], hide_index=True, use_container_width=True)
+    etiqueta("Miembros reales en la base de conocimiento (DPA del INEC, 2023)")
+    st.dataframe([{"Nivel": nombre(m["nivel"]), "Cantidad": m["cantidad"]}
+                  for m in cat.get("miembros", [])], hide_index=True, use_container_width=True)
 
 # Aprendizaje
 with tab_aprender:
@@ -230,12 +255,24 @@ with tab_aprender:
             elegidos[d] = col.selectbox(nombre(d).capitalize(), ["—"] + niveles[d], format_func=nombre)
         c1, c2 = st.columns(2)
         medida = c1.selectbox("Medida", sorted({m["medida"] for m in cat["medidas"]}))
-        funcion = c2.selectbox("Función", [m["funcion"] for m in cat["medidas"]], format_func=nombre)
+        funciones = c2.multiselect("Funciones", [m["funcion"] for m in cat["medidas"]],
+                                   default=["suma"], format_func=nombre)
         if st.form_submit_button("Guardar resumen"):
             dims = [{"dimension": d, "nivel": n} for d, n in elegidos.items() if n != "—"]
             mostrar_resultado(post("/api/aprender/resumen", {
                 "id": rid, "descripcion": desc, "dimensiones": dims,
-                "medidas": [{"medida": medida, "funcion": funcion}]}))
+                "medidas": [{"medida": medida, "funcion": f} for f in funciones]}))
+
+    etiqueta("Otro nombre para un valor de los filtros")
+    with st.form("alias"):
+        c1, c2 = st.columns(2)
+        alias = c1.text_input("Nombre nuevo", placeholder="Sto. Domingo")
+        destino = c2.text_input("Es el mismo que", placeholder="Santo Domingo de los Tsáchilas")
+        if st.form_submit_button("Guardar nombre"):
+            mostrar_resultado(post("/api/aprender/alias", {"alias": alias, "destino": destino}))
+    if cat.get("alias"):
+        st.dataframe([{"Nombre aprendido": a["alias"], "Valor": a["valor"]} for a in cat["alias"]],
+                     hide_index=True, use_container_width=True)
 
     st.write("")
     if st.button("Olvidar todo lo aprendido"):
@@ -288,19 +325,20 @@ with tab_evaluacion:
     exactitud = leer_csv("exactitud.csv")
     if exactitud:
         etiqueta("Comprobación numérica con datos del SRI")
-        provincias = {"azuay": "Azuay", "canar": "Cañar", "loja": "Loja"}
-
         def usd(x):
             return f"$ {float(x):,.0f}".replace(",", " ")
 
-        st.dataframe([{"Provincia": provincias.get(e["provincia"], e["provincia"]),
+        st.dataframe([{"Provincia": bonito(e["provincia"]),
                        "Suma real": usd(e["suma_real"]), "Suma desde r1": usd(e["suma_desde_r1"]),
                        "Promedio real": usd(e["promedio_real"]),
-                       "Promedio de promedios": usd(e["promedio_de_promedios_r4"]),
-                       "Error del promedio": f"{float(e['error_promedio_pct']):.1f} %"}
+                       "Promedio de promedios (r4)": usd(e["promedio_de_promedios_r4"]),
+                       "Error": f"{float(e['error_promedio_pct']):.1f} %",
+                       "Suma / conteo (r6)": usd(e["promedio_derivado_r6"]),
+                       "Error r6": f"{float(e['error_derivado_pct']):.1f} %"}
                       for e in exactitud],
                      hide_index=True, use_container_width=True)
-        st.caption("La suma reagregada coincide con la real; el promedio de promedios no.")
+        st.caption("La suma reagregada coincide con la real. El promedio de promedios no; "
+                   "el promedio derivado como suma / conteo sí.")
 
     casos = leer_csv("casos_resultados.csv")
     if casos:
