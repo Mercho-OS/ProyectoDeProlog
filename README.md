@@ -160,6 +160,19 @@ no había visto, sin usuarios externos disponibles (con aprobación del docente)
 | A, después de corregir (optimista) | 24/25 | 5/5 | 29/30 / 12/30 | 0.994 / 0.794 | 1.000 | 0.979 / 0.213 |
 | **B, validación** | **19/24** | **6/6** | **26/30 / 11/30** | **0.944 / 0.794** | **1.000** | **0.773 / 0.159** |
 
+Las filas «A, después de corregir» y «B» salen de los comandos
+`swipl pruebas/evaluar_ciegas.pl a` y `b` de arriba. La fila «A, código congelado» se repite con el código de la
+etiqueta `prueba-ciega` (los archivos de la prueba son posteriores, así que se
+copian encima):
+
+```
+git worktree add ../congelado prueba-ciega
+copy pruebas\evaluar_ciegas.pl ..\congelado\pruebas\
+copy pruebas\preguntas_ciegas_a.pl ..\congelado\pruebas\
+cd ..\congelado
+swipl pruebas/evaluar_ciegas.pl a        # da lo mismo que resultados/ciegas_a_antes_*.csv
+```
+
 Exactitud, precisión y sensibilidad se calculan sobre los pares (pregunta,
 resumen): 180 decisiones por conjunto. Con la lectura correcta (la etiqueta),
 las reglas aciertan 144/144 decisiones en B: los errores que quedan son de
