@@ -38,6 +38,13 @@ def provincia_de_canton():
     pares = re.findall(r"miembro\(canton, '([^']+)'\)\.\s+ubicado_en\('[^']+', '([^']+)'\)", texto)
     return dict(pares)
 
+def nombres_provincia():
+    """Lee etiqueta(provincia, Nombre) de los hechos de Prolog."""
+    texto = open(os.path.join(RAIZ, "prolog", "datos_dpa.pl"), encoding="utf-8").read()
+    return dict(re.findall(r"miembro\(provincia, '([^']+)'\)\.\s+ubicado_en\('[^']+', ecuador\)\.\s+"
+                           r"etiqueta\('[^']+', '([^']+)'\)", texto))
+
+
 def main():
     os.makedirs(SALIDA, exist_ok=True)
     filas = leer("ventas_ecuador_2023.csv")
@@ -46,6 +53,7 @@ def main():
     r4 = leer("r4_promedio_mes_canton.csv")
     r6 = leer("r6_suma_conteo_mes_canton.csv")
     prov = provincia_de_canton()
+    nombres = nombres_provincia()
 
     # Valores reales desde las filas originales
     suma_real, n_real = defaultdict(float), defaultdict(int)
@@ -75,6 +83,7 @@ def main():
         prom_de_prom = sum(proms[p]) / len(proms[p])
         resultado.append({
             "provincia": p,
+            "nombre": nombres.get(p, p),
             "suma_real": round(suma_real[p], 2),
             "suma_desde_r1": round(suma_desde_r1[p], 2),
             "suma_r2": round(r2[p], 2),

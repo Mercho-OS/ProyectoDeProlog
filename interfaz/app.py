@@ -328,7 +328,7 @@ with tab_evaluacion:
         def usd(x):
             return f"$ {float(x):,.0f}".replace(",", " ")
 
-        st.dataframe([{"Provincia": bonito(e["provincia"]),
+        st.dataframe([{"Provincia": e.get("nombre") or bonito(e["provincia"]),
                        "Suma real": usd(e["suma_real"]), "Suma desde r1": usd(e["suma_desde_r1"]),
                        "Promedio real": usd(e["promedio_real"]),
                        "Promedio de promedios (r4)": usd(e["promedio_de_promedios_r4"]),
