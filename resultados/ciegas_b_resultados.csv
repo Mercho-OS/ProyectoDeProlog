@@ -1,0 +1,31 @@
+id,texto,alcance,interpretacion_dcg,lectura,sirven_esperado,sirven_prolog,sirven_linea_base,sirven_prolog_lectura_correcta,sirven_base_lectura_correcta,acierta_prolog,acierta_linea_base
+b01,¿Cuánto vendió en total la provincia de Manabí durante 2023?,dentro,"i([],[ventas-suma],[filtro(geografia,provincia,manabi),filtro(tiempo,anio,'2023')])",correcta,r1 r2 r6,r1 r2 r6,r2,r1 r2 r6,r2,si,no
+b02,ventas promedio por mes en Loja,dentro,"i([tiempo-mes],[ventas-promedio],[filtro(geografia,provincia,loja)])",correcta,r6,r6,,r6,,si,no
+b03,Dame el total de ingresos por ventas de cada provincia,dentro,"i([geografia-provincia],[ventas-suma],[desconocido(ingresos)])",incorrecta,r1 r2 r5 r6,,,r1 r2 r5 r6,,no,no
+b04,cuanto se vendio en Galápagos mes a mes,dentro,"i([tiempo-mes],[ventas-suma],[filtro(geografia,provincia,galapagos)])",correcta,r1 r6,r1 r6,,r1 r6,,si,no
+b05,¿Cuál fue el monto promedio de ventas por cantón en la provincia de Pichincha?,dentro,"i([geografia-canton],[ventas-promedio],[filtro(geografia,provincia,pichincha)])",correcta,r6,r6,,r6,,si,no
+b06,Quiero saber lo recaudado por ventas a nivel nacional en marzo de 2023,dentro,"i([],[ventas-suma],[desconocido(recaudado),desconocido('nivel nacional'),filtro(tiempo,mes,'2023-03'),filtro(tiempo,anio,'2023')])",incorrecta,r1 r3 r6,,,r1 r3 r6,,no,no
+b07,suma de ventas por canton en morona santiago,dentro,"i([geografia-canton],[ventas-suma],[filtro(geografia,provincia,morona_santiago)])",correcta,r1 r5 r6,r1 r5 r6,r5,r1 r5 r6,r5,si,no
+b08,¿Cuánto se vendió en Samborondón en diciembre?,dentro,"i([],[ventas-suma],[filtro(geografia,canton,samborondon),filtro(tiempo,mes,'2023-12')])",correcta,r1 r6,r1 r6,r1 r6,r1 r6,r1 r6,si,si
+b09,ventas diarias de Cuenca,dentro,"i([tiempo-dia],[ventas-suma],[filtro(geografia,canton,cuenca)])",correcta,,,,,,si,si
+b10,Muéstrame la media de ventas mensual de todo el país,dentro,"i([tiempo-mes,geografia-pais],[ventas-promedio],[])",correcta,r6,r6,,r6,,si,no
+b11,total ventas Guayaquil 2023,dentro,"i([],[ventas-suma],[filtro(geografia,canton,guayaquil),filtro(tiempo,anio,'2023')])",correcta,r1 r6,r1 r6,,r1 r6,,si,no
+b12,¿Cuál es el promedio de ventas en cada cantón de Orellana?,dentro,"i([geografia-canton],[ventas-promedio],[filtro(geografia,provincia,orellana)])",correcta,r6,r6,,r6,,si,no
+b13,ventas de Ecuador en 2022 comparadas con 2023,fuera,"i([],[ventas-suma],[filtro(geografia,pais,ecuador),desconocido('2022 comparadas'),filtro(tiempo,anio,'2023')])",entendida,,,,-,-,si,si
+b14,"¿Cuánto vendió el cantón Pedro Moncayo, en Pichincha, mes por mes?",dentro,"i([tiempo-mes],[ventas-suma],[filtro(geografia,canton,pedro_moncayo),filtro(geografia,provincia,pichincha)])",correcta,r1 r6,r1 r6,,r1 r6,r1 r6,si,no
+b15,monto total de ventas por año en Sucumbíos,dentro,"i([tiempo-anio],[ventas-suma],[filtro(geografia,provincia,sucumbios)])",correcta,r1 r2 r6,r1 r2 r6,r2,r1 r2 r6,r2,si,no
+b16,lo que se vendio en Esmeraldas en julio,dentro,"i([],[ventas-suma],[filtro(geografia,provincia,esmeraldas),filtro(tiempo,mes,'2023-07')])",correcta,r1 r6,r1 r6,,r1 r6,,si,no
+b17,Necesito las ventas por hora del día en Quito,fuera,"i([desconocida-hora,tiempo-dia],[ventas-suma],[filtro(geografia,canton,distrito_metropolitano_de_quito)])",entendida,,,,-,-,si,si
+b18,¿En promedio cuánto se vendió cada día en Santa Elena?,dentro,"i([tiempo-dia],[ventas-promedio],[filtro(geografia,provincia,santa_elena)])",correcta,,,,,,si,si
+b19,ventas totales por provincias en el mes de agosto,dentro,"i([geografia-provincia],[ventas-suma],[filtro(tiempo,mes,'2023-08')])",correcta,r1 r6,r1 r6,,r1 r6,,si,no
+b20,¿Cuánto vendieron las personas naturales frente a las sociedades en Tungurahua?,fuera,"i([],[ventas-suma],[desconocido('personas naturales frente a las sociedades'),filtro(geografia,provincia,tungurahua)])",entendida,,,,-,-,si,si
+b21,promedo de ventas en Zamora Chinchipe por mes,dentro,"i([tiempo-mes],[ventas-suma],[desconocido(promedo),filtro(geografia,provincia,zamora_chinchipe)])",incorrecta,r6,,,r6,,no,no
+b22,ingresos por ventas mensualmente en el cantón Chordeleg,dentro,"i([],[ventas-suma],[desconocido(ingresos),desconocido(mensualmente),filtro(geografia,canton,chordeleg)])",incorrecta,r1 r6,,,r1 r6,r1 r6,no,no
+b23,¿Cuál fue la suma de ventas de todo el Ecuador en 2023?,dentro,"i([],[ventas-suma],[filtro(geografia,pais,ecuador),filtro(tiempo,anio,'2023')])",correcta,r1 r2 r3 r6,r1 r2 r3 r6,,r1 r2 r3 r6,,si,no
+b24,ventas semanales en Ambato,fuera,"i([],[ventas-suma],[desconocido(semanales),filtro(geografia,canton,ambato)])",entendida,,,,-,-,si,si
+b25,"Dame el total vendido en Isabela, Galápagos, en enero",dentro,"i([],[ventas-suma],[filtro(geografia,canton,isabela),filtro(geografia,provincia,galapagos),filtro(tiempo,mes,'2023-01')])",correcta,r1 r6,r1 r6,,r1 r6,r1 r6,si,no
+b26,¿Cuánto se vendió de combustibles en El Oro?,fuera,"i([],[ventas-suma],[desconocido('combustibles en el oro')])",entendida,,,,-,-,si,si
+b27,monto de ventas por cantones de Bolívar día a día,dentro,"i([tiempo-dia],[ventas-suma],[filtro(geografia,canton,bolivar_carchi)])",incorrecta,,,,,,si,si
+b28,ventas en Pastaza en febrero por canton,dentro,"i([geografia-canton],[ventas-suma],[filtro(geografia,provincia,pastaza),filtro(tiempo,mes,'2023-02')])",correcta,r1 r6,r1 r6,r1 r6,r1 r6,r1 r6,si,si
+b29,¿Cuál es el promedio anual de ventas de la provincia de Carchi?,dentro,"i([tiempo-anio],[ventas-promedio],[filtro(geografia,provincia,carchi)])",correcta,r6,r6,,r6,,si,no
+b30,cuanto crecieron las ventas de Imbabura respecto al 2021,fuera,"i([],[ventas-suma],[desconocido(crecieron),filtro(geografia,provincia,imbabura),desconocido('respecto al 2021')])",entendida,,,,-,-,si,si
