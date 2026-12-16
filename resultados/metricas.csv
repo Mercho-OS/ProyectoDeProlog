@@ -1,3 +1,3 @@
 metodo,casos,aciertos,exactitud,precision,sensibilidad,f1,explicaciones_correctas,calidad_explicacion
-prolog,78,78,1,1,1,1,78,1
-linea_base,78,56,0.718,1,0.154,0.267,0,0
+prolog,120,120,1,1,1,1,120,1
+linea_base,120,86,0.717,1,0.128,0.227,0,0

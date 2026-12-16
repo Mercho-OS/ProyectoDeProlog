@@ -9,11 +9,20 @@
 %
 % Si la pregunta usa un nivel que el sistema no conoce, se marca como
 % desconocida-Nivel para que el usuario pueda ensenarlo.
+%
+% Version 2: FILTROS. "Ventas por mes en Azuay" -> ademas de las
+% dimensiones y medidas, Filtros = [filtro(geografia, provincia, azuay)].
+% Un filtro es  filtro(Dimension, Nivel, Miembro). Si el valor no se
+% reconoce se devuelve desconocido(Texto) para que el usuario lo ensene.
 
-%  interpretar(+Texto, -Dimensiones, -Medidas)
-interpretar(Texto, Dims, Meds) :-
+%  interpretar(+Texto, -Dimensiones, -Medidas, -Filtros)
+interpretar(Texto, Dims, Meds, Filtros) :-
     tokens(Texto, Tokens),
-    phrase(consulta(Dims, Meds), Tokens), !.
+    phrase(consulta(Dims, Meds, Filtros), Tokens), !.
+
+%  interpretar(+Texto, -Dimensiones, -Medidas): preguntas sin filtros.
+interpretar(Texto, Dims, Meds) :-
+    interpretar(Texto, Dims, Meds, []).
 
 %  tokens(+Texto, -Tokens)
 %   Minusculas, sin tildes ni signos de puntuacion.
@@ -37,10 +46,11 @@ sin_tilde(C, C).
 
 % Gramatica
 
-consulta(Dims, [Med]) -->
-    relleno, medida(Med), relleno, [por], dimensiones(Dims).
-consulta([], [Med]) -->
-    relleno, medida(Med), relleno.
+consulta(Dims, [Med], Filtros) -->
+    relleno, medida(Med), filtros(F1), relleno, [por], dimensiones(Dims),
+    filtros(F2), { append(F1, F2, Filtros) }.
+consulta([], [Med], Filtros) -->
+    relleno, medida(Med), filtros(Filtros), relleno.
 
 %  relleno: palabras que no aportan ("cuales son las", "dame el").
 %  Se prueba primero con cero palabras y, por BACKTRACKING, con mas.
@@ -48,6 +58,7 @@ relleno --> [].
 relleno --> [Palabra], { \+ palabra_clave(Palabra) }, relleno.
 
 palabra_clave(por).
+palabra_clave(en).
 palabra_clave(P) :- palabra_medida(P).
 
 %  medida(-Medida-Funcion)
@@ -88,7 +99,8 @@ dimension(Dim-Nivel) -->
     { palabra_nivel(Palabra, Nivel), nivel(Dim, Nivel) }, !.
 dimension(desconocida-Palabra) -->
     articulo, [Palabra],
-    { \+ palabra_nivel(Palabra, _), \+ separador_palabra(Palabra) }.
+    { \+ palabra_nivel(Palabra, _), \+ separador_palabra(Palabra),
+      \+ palabra_clave(Palabra) }.
 
 articulo --> [].
 articulo --> [cada].
@@ -97,6 +109,43 @@ articulo --> [la].
 
 separador_palabra(y).
 separador_palabra(e).
+
+% FILTROS (version 2)
+
+%  filtros(-Lista): RECURSIVIDAD en la gramatica, igual que dimensiones//1.
+%  Primero se intenta leer un filtro y, por BACKTRACKING, ninguno.
+filtros([F|Fs]) --> filtro(F), opcional_separador, filtros(Fs).
+filtros([])     --> [].
+
+opcional_separador --> [y].
+opcional_separador --> [].
+
+%  filtro(-Filtro)
+%   "en Azuay", "en la provincia de Loja", "en el canton Loja", "en enero",
+%   "en 2023". La pista de nivel ("canton") distingue los homonimos.
+filtro(filtro(Dim, Nivel, Miembro)) -->
+    [en], articulo, pista_nivel(Nivel), palabras(Ps),
+    { Ps \== [], atomic_list_concat(Ps, ' ', Texto),
+      alias(Texto, Miembro), miembro(Nivel, Miembro), nivel(Dim, Nivel) }, !.
+filtro(desconocido(Texto)) -->
+    [en], articulo, pista_nivel(_), palabras(Ps),
+    { Ps \== [], atomic_list_concat(Ps, ' ', Texto) }.
+
+%  pista_nivel(?Nivel): "provincia de", "canton", "el mes de"... o nada.
+pista_nivel(Nivel) --> [P], { palabra_nivel(P, Nivel) }, opcional([de]).
+pista_nivel(_)     --> [].
+
+%  palabras(-Lista): las palabras del valor, hasta "por", "y" o el final.
+%   Se prueba primero la lista mas larga ("santa isabel") y, por
+%   BACKTRACKING, las mas cortas.
+palabras([P|Ps]) -->
+    [P], { \+ palabra_clave(P), \+ separador_palabra(P) }, palabras(Ps).
+palabras([]) --> [].
+
+%  alias(?Texto, ?Miembro): nombres que reconoce la gramatica (datos de la
+%  DPA y del tiempo, mas los alias que ensena el usuario).
+alias(Texto, Miembro) :- alias_base(Texto, Miembro).
+alias(Texto, Miembro) :- alias_aprendido(Texto, Miembro).
 
 %  palabra_nivel(+Palabra, -Nivel)
 %   Acepta el nivel en singular, en plural y algunos sinonimos.

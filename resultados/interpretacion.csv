@@ -1,13 +1,19 @@
 pregunta,texto,obtenido,esperado,correcta
-p1,Cuanto se vendio por mes y provincia?,"[tiempo-mes,geografia-provincia] [ventas-suma]","[tiempo-mes,geografia-provincia] [ventas-suma]",si
-p2,Ventas por anio y provincia,"[tiempo-anio,geografia-provincia] [ventas-suma]","[tiempo-anio,geografia-provincia] [ventas-suma]",si
-p3,Ventas totales por anio,[tiempo-anio] [ventas-suma],[tiempo-anio] [ventas-suma],si
-p4,Ventas por dia y canton,"[tiempo-dia,geografia-canton] [ventas-suma]","[tiempo-dia,geografia-canton] [ventas-suma]",si
-p5,Ventas por producto,[producto-producto] [ventas-suma],[producto-producto] [ventas-suma],si
-p6,Ventas por mes y canton,"[tiempo-mes,geografia-canton] [ventas-suma]","[tiempo-mes,geografia-canton] [ventas-suma]",si
-p7,Venta promedio por mes y canton,"[tiempo-mes,geografia-canton] [ventas-promedio]","[tiempo-mes,geografia-canton] [ventas-promedio]",si
-p8,Promedio de ventas por provincia,[geografia-provincia] [ventas-promedio],[geografia-provincia] [ventas-promedio],si
-p9,Ventas por pais,[geografia-pais] [ventas-suma],[geografia-pais] [ventas-suma],si
-p10,Ventas por trimestre y provincia,"[tiempo-trimestre,geografia-provincia] [ventas-suma]","[tiempo-trimestre,geografia-provincia] [ventas-suma]",si
-p11,Ventas totales,[] [ventas-suma],[] [ventas-suma],si
-p12,Maximo de ventas por mes,[tiempo-mes] [ventas-maximo],[tiempo-mes] [ventas-maximo],si
+p1,Cuanto se vendio por mes y provincia?,"[tiempo-mes,geografia-provincia] [ventas-suma] []","[tiempo-mes,geografia-provincia] [ventas-suma] []",si
+p2,Ventas por anio y provincia,"[tiempo-anio,geografia-provincia] [ventas-suma] []","[tiempo-anio,geografia-provincia] [ventas-suma] []",si
+p3,Ventas totales por anio,[tiempo-anio] [ventas-suma] [],[tiempo-anio] [ventas-suma] [],si
+p4,Ventas por dia y canton,"[tiempo-dia,geografia-canton] [ventas-suma] []","[tiempo-dia,geografia-canton] [ventas-suma] []",si
+p5,Ventas por producto,[producto-producto] [ventas-suma] [],[producto-producto] [ventas-suma] [],si
+p6,Ventas por mes y canton,"[tiempo-mes,geografia-canton] [ventas-suma] []","[tiempo-mes,geografia-canton] [ventas-suma] []",si
+p7,Venta promedio por mes y canton,"[tiempo-mes,geografia-canton] [ventas-promedio] []","[tiempo-mes,geografia-canton] [ventas-promedio] []",si
+p8,Promedio de ventas por provincia,[geografia-provincia] [ventas-promedio] [],[geografia-provincia] [ventas-promedio] [],si
+p9,Ventas por pais,[geografia-pais] [ventas-suma] [],[geografia-pais] [ventas-suma] [],si
+p10,Ventas por trimestre y provincia,"[tiempo-trimestre,geografia-provincia] [ventas-suma] []","[tiempo-trimestre,geografia-provincia] [ventas-suma] []",si
+p11,Ventas totales,[] [ventas-suma] [],[] [ventas-suma] [],si
+p12,Maximo de ventas por mes,[tiempo-mes] [ventas-maximo] [],[tiempo-mes] [ventas-maximo] [],si
+p13,Ventas por mes en Azuay,"[tiempo-mes] [ventas-suma] [filtro(geografia,provincia,azuay)]","[tiempo-mes] [ventas-suma] [filtro(geografia,provincia,azuay)]",si
+p14,Ventas por anio en el canton Cuenca,"[tiempo-anio] [ventas-suma] [filtro(geografia,canton,cuenca)]","[tiempo-anio] [ventas-suma] [filtro(geografia,canton,cuenca)]",si
+p15,Ventas totales en enero,"[] [ventas-suma] [filtro(tiempo,mes,'2023-01')]","[] [ventas-suma] [filtro(tiempo,mes,'2023-01')]",si
+p16,Venta promedio por canton en la provincia de Loja,"[geografia-canton] [ventas-promedio] [filtro(geografia,provincia,loja)]","[geografia-canton] [ventas-promedio] [filtro(geografia,provincia,loja)]",si
+p17,Ventas por mes en Sto. Domingo,"[tiempo-mes] [ventas-suma] [filtro(geografia,provincia,santo_domingo_de_los_tsachilas)]","[tiempo-mes] [ventas-suma] [filtro(geografia,provincia,santo_domingo_de_los_tsachilas)]",si
+p18,Ventas por provincia en 2023,"[geografia-provincia] [ventas-suma] [filtro(tiempo,anio,'2023')]","[geografia-provincia] [ventas-suma] [filtro(tiempo,anio,'2023')]",si

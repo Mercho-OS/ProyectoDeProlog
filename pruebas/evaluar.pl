@@ -9,7 +9,8 @@
 %  1. Usa una memoria de aprendizaje TEMPORAL (no toca prolog/aprendido.db)
 %     y la vacia, para que el resultado sea siempre el mismo.
 %  2. Etapa "antes": evalua los casos solo con el conocimiento base.
-%  3. Ensena el nivel trimestre (como lo haria el usuario).
+%  3. Ensena el nivel trimestre y el nombre "sto domingo" (como lo haria
+%     el usuario desde la interfaz).
 %  4. Etapa "despues": evalua los casos que dependen de lo aprendido.
 %
 % Cada pregunta se procesa desde su TEXTO con la gramatica DCG, igual que
@@ -60,6 +61,7 @@ ensenar :-
     forall(member(E, Lista), ensenar(E)).
 ensenar(nivel(D, N))       :- aprender_nivel(D, N, R), format("Aprendido nivel ~w: ~w~n", [N, R]).
 ensenar(jerarquia(F, G))   :- aprender_jerarquia(F, G, R), format("Aprendido ~w -> ~w: ~w~n", [F, G, R]).
+ensenar(alias(A, D))       :- aprender_alias(A, D, R), format("Aprendido alias '~w' = '~w': ~w~n", [A, D, R]).
 
 % Evaluacion de cada caso
 
@@ -69,11 +71,11 @@ evaluar_etapa(Etapa, Filas) :-
 evaluar_caso(Etapa, fila(Etapa, P, Texto, R, Esperado, V, VB, MotivoEsperado,
                          ExplicacionCorrecta, Explicacion)) :-
     caso(Etapa, P, R, Esperado, Patron),
-    pregunta(P, Texto, _, _),
-    interpretar(Texto, Dims, Meds),
+    pregunta(P, Texto, _, _, _),
+    interpretar(Texto, Dims, Meds, Filtros),
     resumen(R, _, DimsR, MedsR),
-    evaluar(DimsR, MedsR, Dims, Meds, V, Motivos),
-    linea_base(DimsR, MedsR, Dims, Meds, VB),
+    evaluar(DimsR, MedsR, Dims, Meds, Filtros, V, Motivos),
+    linea_base(DimsR, MedsR, Dims, Meds, Filtros, VB),
     (   V == Esperado, member(Patron, Motivos)     % UNIFICACION con el patron
     ->  ExplicacionCorrecta = si
     ;   ExplicacionCorrecta = no
@@ -136,11 +138,11 @@ dividir(A, B, R) :-
 
 interpretacion :-
     findall(fila(P, Texto, Obtenido, Esperado, Ok),
-            ( pregunta(P, Texto, DE, ME),
-              ( interpretar(Texto, D, M) -> true ; D = fallo, M = fallo ),
-              format(atom(Obtenido), '~w ~w', [D, M]),
-              format(atom(Esperado), '~w ~w', [DE, ME]),
-              ( D-M =@= DE-ME -> Ok = si ; Ok = no ) ),
+            ( pregunta(P, Texto, DE, ME, FE),
+              ( interpretar(Texto, D, M, F) -> true ; D = fallo, M = fallo, F = fallo ),
+              format(atom(Obtenido), '~w ~w ~q', [D, M, F]),
+              format(atom(Esperado), '~w ~w ~q', [DE, ME, FE]),
+              ( D-M-F =@= DE-ME-FE -> Ok = si ; Ok = no ) ),
             Filas),
     aggregate_all(count, member(fila(_, _, _, _, si), Filas), Bien),
     length(Filas, Total),

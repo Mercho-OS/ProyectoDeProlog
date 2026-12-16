@@ -12,13 +12,16 @@
 %  - un nivel nuevo de una dimension          (nivel_aprendido/2)
 %  - una relacion nueva de la jerarquia        (sube_aprendido/2)
 %  - un resumen nuevo del catalogo             (resumen_aprendido/4)
+%  - (version 2) otro nombre para un valor de los filtros, por ejemplo
+%    que "sto domingo" es Santo Domingo de los Tsachilas (alias_aprendido/2)
 
 :- use_module(library(persistency)).
 
 :- persistent
     nivel_aprendido(dimension:atom, nivel:atom),
     sube_aprendido(fino:atom, grueso:atom),
-    resumen_aprendido(id:atom, descripcion:any, dimensiones:list, medidas:list).
+    resumen_aprendido(id:atom, descripcion:any, dimensiones:list, medidas:list),
+    alias_aprendido(alias:atom, miembro:atom).
 
 % Ruta del archivo de memoria: prolog/aprendido.db (junto a este archivo).
 :- dynamic archivo_memoria/1.
@@ -81,6 +84,22 @@ aprender_resumen(_, _, _, Meds, error('Alguna medida o funcion no existe')) :-
 aprender_resumen(Id, Desc, Dims, Meds, ok) :-
     assert_resumen_aprendido(Id, Desc, Dims, Meds).
 
+% Aprender otro nombre para un valor (version 2)
+
+%  aprender_alias(+Alias, +Destino, -Resultado)
+%   Alias y Destino son textos ya normalizados (minusculas, sin tildes,
+%   palabras separadas por un espacio). Destino debe ser un nombre que el
+%   sistema ya reconoce: "santo domingo", "quito", "cuenca"...
+aprender_alias(Alias, _, error('Ese nombre ya se reconoce')) :-
+    alias(Alias, _), !.
+aprender_alias(_, Destino, error('No conozco el valor al que apunta el nombre')) :-
+    \+ alias(Destino, _), !.
+aprender_alias(_, Destino, error('El destino es ambiguo: indique el nivel (por ejemplo, "canton loja")')) :-
+    aggregate_all(count, alias(Destino, _), N), N > 1, !.
+aprender_alias(Alias, Destino, ok) :-
+    alias(Destino, Miembro),
+    assert_alias_aprendido(Alias, Miembro).
+
 % Olvidar (retract): util para repetir la demostracion desde cero
 
 olvidar_resumen(Id) :-
@@ -89,4 +108,5 @@ olvidar_resumen(Id) :-
 olvidar_todo :-
     retractall_nivel_aprendido(_, _),
     retractall_sube_aprendido(_, _),
-    retractall_resumen_aprendido(_, _, _, _).
+    retractall_resumen_aprendido(_, _, _, _),
+    retractall_alias_aprendido(_, _).

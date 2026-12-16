@@ -54,6 +54,24 @@ texto_motivo(si(medida_derivada(M, F, Formula, false)), T) :-
 texto_motivo(si(medida_derivada(M, F, Formula, true)), T) :-
     singular(F, Fs),
     format(atom(T), 'El resumen no guarda "~w" con la funcion ~w, pero se calcula exactamente como ~w: primero se vuelven a agregar sus componentes, que si son reagregables, y luego se divide.', [M, Fs, Formula]).
+texto_motivo(si(filtro_mismo_nivel(_, N, V)), T) :-
+    nombre_miembro(V, NV), singular(N, Ns),
+    format(atom(T), 'Filtro "~w": el resumen ya esta por ~w, asi que se usan solo los datos de ~w.', [NV, Ns, NV]).
+texto_motivo(si(filtro_aplica(_, NR, NF, V, Cuantos)), T) :-
+    nombre_miembro(V, NV), singular(NR, Rs), singular(NF, Fs), plural(NR, Rp),
+    (   Cuantos > 0
+    ->  format(atom(Cuantas), '~w ~w', [Cuantos, Rp])
+    ;   Cuantas = Rp
+    ),
+    format(atom(T), 'Filtro "~w" (~w): el resumen esta por ~w, un nivel mas fino; se usan solo los ~w que pertenecen a ~w.', [NV, Fs, Rs, Cuantas, NV]).
+texto_motivo(no(filtro_sin_dimension(D, V)), T) :-
+    nombre_miembro(V, NV), singular(D, Ds),
+    format(atom(T), 'La pregunta filtra por "~w", pero el resumen no tiene la dimension ~w: no se pueden separar esos datos.', [NV, Ds]).
+texto_motivo(no(filtro_nivel_grueso(_, NR, NF, V)), T) :-
+    nombre_miembro(V, NV), singular(NR, Rs), singular(NF, Fs),
+    format(atom(T), 'La pregunta filtra por "~w" (~w), pero el resumen esta por ~w, un nivel mas grueso: ya no distingue cada ~w.', [NV, Fs, Rs, Fs]).
+texto_motivo(no(valor_desconocido(Texto)), T) :-
+    format(atom(T), 'No reconozco "~w" como valor para filtrar. Se puede ensenar en la pestana "Aprendizaje".', [Texto]).
 texto_motivo(no(falta_dimension(D)), T) :-
     singular(D, Ds),
     format(atom(T), 'La pregunta pide ~w, pero esa dimension no esta en el resumen.', [Ds]).

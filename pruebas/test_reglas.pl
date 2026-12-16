@@ -32,6 +32,9 @@ test(pertenece_a_datos_reales) :-
     pertenece_a(cuenca, ecuador).
 test(cantones_de_canar, [true(N == 7)]) :-
     aggregate_all(count, (miembro(canton, C), pertenece_a(C, canar)), N).
+test(catalogo_nacional, [true(P-C == 24-222)]) :-
+    aggregate_all(count, miembro(provincia, _), P),
+    aggregate_all(count, miembro(canton, _), C).
 
 :- end_tests(jerarquias).
 
@@ -76,7 +79,33 @@ test(nivel_desconocido, [true(D == [desconocida-semana])]) :-
 test(no_entiende, [fail]) :-
     interpretar('hola mundo', _, _).
 
+test(filtro_provincia, [true(F == [filtro(geografia, provincia, azuay)])]) :-
+    interpretar('Ventas por mes en Azuay', [tiempo-mes], _, F).
+test(filtro_homonimo_con_pista, [true(F == [filtro(geografia, canton, loja_canton)])]) :-
+    interpretar('ventas por mes en el canton Loja', _, _, F).
+test(filtro_desconocido, [true(F == [desconocido('sto domingo')])]) :-
+    interpretar('Ventas por mes en Sto. Domingo', _, _, F).
+
 :- end_tests(parser).
+
+:- begin_tests(filtros, [setup(memoria_de_prueba)]).
+
+test(filtro_mas_fino_si, [true(V == si)]) :-
+    evaluar([tiempo-mes, geografia-canton], [ventas-suma],
+            [tiempo-mes], [ventas-suma], [filtro(geografia, provincia, azuay)], V, M),
+    memberchk(si(filtro_aplica(geografia, canton, provincia, azuay, 15)), M).
+test(filtro_mas_grueso_no, [true(V == no)]) :-
+    evaluar([tiempo-anio, geografia-provincia], [ventas-suma],
+            [tiempo-anio], [ventas-suma], [filtro(geografia, canton, cuenca)], V, M),
+    memberchk(no(filtro_nivel_grueso(geografia, provincia, canton, cuenca)), M).
+test(filtro_sin_dimension_no, [true(V == no)]) :-
+    evaluar([geografia-canton], [ventas-suma],
+            [], [ventas-suma], [filtro(tiempo, mes, '2023-01')], V, _).
+test(linea_base_filtro_exacto, [true(V == si)]) :-
+    linea_base([tiempo-anio, geografia-provincia], [ventas-suma],
+               [geografia-provincia], [ventas-suma], [filtro(tiempo, anio, '2023')], V).
+
+:- end_tests(filtros).
 
 :- begin_tests(aprendizaje, [setup(memoria_de_prueba)]).
 
@@ -90,6 +119,12 @@ test(rechaza_ciclo, [true(R = error(_))]) :-
     aprender_jerarquia(anio, dia, R).
 test(rechaza_nivel_repetido, [true(R = error(_))]) :-
     aprender_nivel(tiempo, mes, R).
+test(aprende_alias, [nondet]) :-
+    aprender_alias('sto domingo', 'santo domingo de los tsachilas', ok),
+    interpretar('ventas en sto domingo', [], _,
+                [filtro(geografia, provincia, santo_domingo_de_los_tsachilas)]).
+test(rechaza_alias_ambiguo, [true(R = error(_))]) :-
+    aprender_alias('sd', 'santo domingo', R).
 test(aprende_resumen) :-
     aprender_resumen(r9, 'Prueba', [tiempo-anio], [ventas-suma], ok),
     resumenes_que_sirven([tiempo-anio], [ventas-suma], L),

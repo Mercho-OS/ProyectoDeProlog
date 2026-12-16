@@ -6,7 +6,7 @@
 %
 % - Etapa: antes   -> solo con el conocimiento base
 %         despues -> despues de ensenar el nivel "trimestre"
-%           (tiempo: mes -> trimestre -> anio)
+%           (tiempo: mes -> trimestre -> anio) y el nombre 'sto domingo'
 % - MotivoEsperado es un PATRON: la explicacion es correcta si alguno
 %  de los motivos de Prolog UNIFICA con el. Por ejemplo
 %  no(nivel_mas_fino(tiempo, _, _)) acepta cualquier par de niveles.
@@ -114,7 +114,61 @@ caso(antes, p11, r6, si, si(se_suma_todo(tiempo, mes))).
 caso(antes, p12, r6, no, no(falta_medida(ventas, maximo))).
 caso(despues, p10, r6, si, si(sube(tiempo, mes, trimestre, _))).
 
+% Version 2. FILTROS. Un filtro se puede aplicar si el resumen tiene esa
+% dimension al nivel del filtro o a uno mas fino.
+% p13: ventas por mes en Azuay
+caso(antes, p13, r1, si, si(filtro_aplica(geografia, canton, provincia, azuay, _))).
+caso(antes, p13, r2, no, no(nivel_mas_fino(tiempo, anio, mes))).
+caso(antes, p13, r3, no, no(filtro_nivel_grueso(geografia, pais, provincia, azuay))).
+caso(antes, p13, r4, no, no(falta_medida(ventas, suma))).
+caso(antes, p13, r5, no, no(falta_dimension(tiempo))).
+caso(antes, p13, r6, si, si(filtro_aplica(geografia, canton, provincia, azuay, _))).
+% p14: ventas por anio en el canton Cuenca
+caso(antes, p14, r1, si, si(filtro_mismo_nivel(geografia, canton, cuenca))).
+caso(antes, p14, r2, no, no(filtro_nivel_grueso(geografia, provincia, canton, cuenca))).
+caso(antes, p14, r3, no, no(filtro_nivel_grueso(geografia, pais, canton, cuenca))).
+caso(antes, p14, r4, no, no(falta_medida(ventas, suma))).
+caso(antes, p14, r5, no, no(falta_dimension(tiempo))).
+caso(antes, p14, r6, si, si(filtro_mismo_nivel(geografia, canton, cuenca))).
+% p15: ventas totales en enero
+caso(antes, p15, r1, si, si(filtro_mismo_nivel(tiempo, mes, '2023-01'))).
+caso(antes, p15, r2, no, no(filtro_nivel_grueso(tiempo, anio, mes, '2023-01'))).
+caso(antes, p15, r3, si, si(filtro_mismo_nivel(tiempo, mes, '2023-01'))).
+caso(antes, p15, r4, no, no(falta_medida(ventas, suma))).
+caso(antes, p15, r5, no, no(filtro_sin_dimension(tiempo, '2023-01'))).
+caso(antes, p15, r6, si, si(filtro_mismo_nivel(tiempo, mes, '2023-01'))).
+% p16: venta promedio por canton en la provincia de Loja (filtro + derivada)
+caso(antes, p16, r1, no, no(falta_medida(ventas, promedio))).
+caso(antes, p16, r2, no, no(nivel_mas_fino(geografia, provincia, canton))).
+caso(antes, p16, r3, no, no(nivel_mas_fino(geografia, pais, canton))).
+caso(antes, p16, r4, no, no(no_reagregable(ventas, promedio))).
+caso(antes, p16, r5, no, no(falta_medida(ventas, promedio))).
+caso(antes, p16, r6, si, si(medida_derivada(ventas, promedio, _, true))).
+% p17: ventas por mes en Sto. Domingo (nombre aun desconocido)
+caso(antes, p17, r1, no, no(valor_desconocido(_))).
+caso(antes, p17, r2, no, no(valor_desconocido(_))).
+caso(antes, p17, r3, no, no(valor_desconocido(_))).
+caso(antes, p17, r4, no, no(valor_desconocido(_))).
+caso(antes, p17, r5, no, no(valor_desconocido(_))).
+caso(antes, p17, r6, no, no(valor_desconocido(_))).
+% p18: ventas por provincia en 2023
+caso(antes, p18, r1, si, si(filtro_aplica(tiempo, mes, anio, '2023', _))).
+caso(antes, p18, r2, si, si(filtro_mismo_nivel(tiempo, anio, '2023'))).
+caso(antes, p18, r3, no, no(nivel_mas_fino(geografia, pais, provincia))).
+caso(antes, p18, r4, no, no(falta_medida(ventas, suma))).
+caso(antes, p18, r5, no, no(filtro_sin_dimension(tiempo, '2023'))).
+caso(antes, p18, r6, si, si(filtro_aplica(tiempo, mes, anio, '2023', _))).
+
+% p17 despues de aprender que "sto domingo" es Santo Domingo de los Tsachilas
+caso(despues, p17, r1, si, si(filtro_aplica(geografia, canton, provincia, santo_domingo_de_los_tsachilas, _))).
+caso(despues, p17, r2, no, no(nivel_mas_fino(tiempo, anio, mes))).
+caso(despues, p17, r3, no, no(filtro_nivel_grueso(geografia, pais, provincia, _))).
+caso(despues, p17, r4, no, no(falta_medida(ventas, suma))).
+caso(despues, p17, r5, no, no(falta_dimension(tiempo))).
+caso(despues, p17, r6, si, si(filtro_aplica(geografia, canton, provincia, santo_domingo_de_los_tsachilas, _))).
+
 %  Conocimiento que se ensena entre las dos etapas.
 ensenanza([ nivel(tiempo, trimestre),
             jerarquia(mes, trimestre),
-            jerarquia(trimestre, anio) ]).
+            jerarquia(trimestre, anio),
+            alias('sto domingo', 'santo domingo de los tsachilas') ]).

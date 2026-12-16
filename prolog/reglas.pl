@@ -13,7 +13,10 @@
 %     que el que pide P (los niveles finos se juntan en los gruesos);
 %  2. cada medida que pide P esta en R con la misma funcion, y
 %  3. si hay que volver a agregar (subir de nivel o quitar una
-%     dimension), la funcion es reagregable.
+%     dimension), la funcion es reagregable, o la medida se puede
+%     calcular con otras que si lo son (version 2, medidas derivadas), y
+%  4. (version 2) cada filtro ("en Azuay") se puede aplicar: el resumen
+%     tiene esa dimension a un nivel igual o mas fino que el del filtro.
 %
 % La decision devuelve tambien los Motivos: una lista de terminos
 % si(...) o no(...) que explicacion.pl convierte en texto.
@@ -65,9 +68,16 @@ pertenece_a(Miembro, Grupo) :-                   % caso recursivo
 % Decision principal
 
 %  evaluar(+DimsR, +MedsR, +DimsP, +MedsP, -Veredicto, -Motivos)
-%   DimsR/MedsR describen el resumen; DimsP/MedsP, la pregunta.
+%   DimsR/MedsR describen el resumen; DimsP/MedsP, la pregunta sin filtros.
 evaluar(DimsR, MedsR, DimsP, MedsP, Veredicto, Motivos) :-
+    evaluar(DimsR, MedsR, DimsP, MedsP, [], Veredicto, Motivos).
+
+%  evaluar(+DimsR, +MedsR, +DimsP, +MedsP, +Filtros, -Veredicto, -Motivos)
+%   Version 2: la pregunta puede traer filtros, por ejemplo
+%   [filtro(geografia, provincia, azuay)].
+evaluar(DimsR, MedsR, DimsP, MedsP, Filtros, Veredicto, Motivos) :-
     revisar_dimensiones(DimsP, DimsR, MotivosDim),
+    revisar_filtros(Filtros, DimsR, MotivosFiltro),
     dimensiones_sobrantes(DimsR, DimsP, Sobrantes),
     findall(si(se_suma_todo(D, N)), member(D-N, Sobrantes), MotivosSobrantes),
     (   ( memberchk(si(sube(_, _, _, _)), MotivosDim) ; Sobrantes \== [] )
@@ -75,7 +85,7 @@ evaluar(DimsR, MedsR, DimsP, MedsP, Veredicto, Motivos) :-
     ;   Reagrega = false
     ),
     revisar_medidas(MedsP, MedsR, Reagrega, MotivosMed),
-    append([MotivosDim, MotivosSobrantes, MotivosMed], Motivos),
+    append([MotivosDim, MotivosFiltro, MotivosSobrantes, MotivosMed], Motivos),
     (   memberchk(no(_), Motivos)
     ->  Veredicto = no
     ;   Veredicto = si
@@ -104,6 +114,31 @@ motivo_nivel(D, NivelR, NivelP, si(sube(D, NivelR, NivelP, Camino))) :-
 motivo_nivel(D, NivelR, NivelP, no(nivel_mas_fino(D, NivelR, NivelP))) :-
     se_agrega_en(NivelP, NivelR), !.
 motivo_nivel(D, NivelR, NivelP, no(sin_relacion(D, NivelR, NivelP))).
+
+% FILTROS (version 2)
+
+%  revisar_filtros(+Filtros, +DimsResumen, -Motivos)
+%   RECURSIVIDAD sobre listas: un motivo por cada filtro de la pregunta.
+revisar_filtros([], _, []).                                  % caso base
+revisar_filtros([F|Fs], DimsR, [Motivo|Motivos]) :-          % caso recursivo
+    revisar_filtro(F, DimsR, Motivo),
+    revisar_filtros(Fs, DimsR, Motivos).
+
+%  revisar_filtro(+Filtro, +DimsResumen, -Motivo)
+%   Para filtrar por un valor (Azuay, nivel provincia) el resumen debe
+%   distinguir ese valor: tener la dimension al mismo nivel o a uno mas
+%   fino, cuyos miembros se puedan asignar al valor con pertenece_a/2.
+revisar_filtro(desconocido(Texto), _, no(valor_desconocido(Texto))) :- !.
+revisar_filtro(filtro(D, _, V), DimsR, no(filtro_sin_dimension(D, V))) :-
+    \+ member(D-_, DimsR), !.                    % NEGACION POR FALLO
+revisar_filtro(filtro(D, NF, V), DimsR, si(filtro_mismo_nivel(D, NF, V))) :-
+    member(D-NF, DimsR), !.                      % UNIFICACION: mismo nivel
+revisar_filtro(filtro(D, NF, V), DimsR, si(filtro_aplica(D, NR, NF, V, Cuantos))) :-
+    member(D-NR, DimsR),
+    se_agrega_en(NR, NF), !,                     % el nivel del resumen es mas fino
+    aggregate_all(count, ( miembro(NR, X), pertenece_a(X, V) ), Cuantos).
+revisar_filtro(filtro(D, NF, V), DimsR, no(filtro_nivel_grueso(D, NR, NF, V))) :-
+    member(D-NR, DimsR).
 
 %  dimensiones_sobrantes(+DimsR, +DimsP, -Sobrantes)
 %   Dimensiones que tiene el resumen pero que la pregunta no pide: para
@@ -150,31 +185,40 @@ derivable(M, F, MedsR, Reagrega, Formula) :-
 %   esta guardado en el resumen o, a su vez, se puede derivar.
 componentes_disponibles([], _, _, _).                     % caso base
 componentes_disponibles([F|Fs], M, MedsR, Reagrega) :-     % caso recursivo
-    (   disponible(M, F, MedsR, Reagrega)
-    ->  true
-    ;   derivable(M, F, MedsR, Reagrega, _)
-    ),
+    obtenible(M, F, MedsR, Reagrega),
     componentes_disponibles(Fs, M, MedsR, Reagrega).
+
+%  obtenible(+M, +F, +MedsR, +Reagrega): guardado en el resumen o derivable.
+obtenible(M, F, MedsR, Reagrega) :- disponible(M, F, MedsR, Reagrega).
+obtenible(M, F, MedsR, Reagrega) :- derivable(M, F, MedsR, Reagrega, _).
 
 % Consultas sobre el catalogo
 
 %  evaluar_resumen(?Id, +DimsP, +MedsP, -Veredicto, -Motivos)
 evaluar_resumen(Id, DimsP, MedsP, Veredicto, Motivos) :-
+    evaluar_resumen(Id, DimsP, MedsP, [], Veredicto, Motivos).
+
+%  evaluar_resumen(?Id, +DimsP, +MedsP, +Filtros, -Veredicto, -Motivos)
+evaluar_resumen(Id, DimsP, MedsP, Filtros, Veredicto, Motivos) :-
     resumen(Id, _, DimsR, MedsR),
-    evaluar(DimsR, MedsR, DimsP, MedsP, Veredicto, Motivos).
+    evaluar(DimsR, MedsR, DimsP, MedsP, Filtros, Veredicto, Motivos).
 
 %  puede_responder(?Resumen, ?Pregunta)
 %   Para preguntas guardadas como hechos (preguntas.pl).
 puede_responder(Resumen, Pregunta) :-
-    pregunta(Pregunta, _, DimsP, MedsP),
-    evaluar_resumen(Resumen, DimsP, MedsP, si, _).
+    pregunta(Pregunta, _, DimsP, MedsP, Filtros),
+    evaluar_resumen(Resumen, DimsP, MedsP, Filtros, si, _).
 
 %  resumenes_que_sirven(+DimsP, +MedsP, -Lista)
+resumenes_que_sirven(DimsP, MedsP, Lista) :-
+    resumenes_que_sirven(DimsP, MedsP, [], Lista).
+
+%  resumenes_que_sirven(+DimsP, +MedsP, +Filtros, -Lista)
 %   SEGUNDO ORDEN: todos los resumenes que sirven, ordenados por costo
 %   (menos pasos de agregacion = resumen mas cercano a la pregunta).
-resumenes_que_sirven(DimsP, MedsP, Lista) :-
+resumenes_que_sirven(DimsP, MedsP, Filtros, Lista) :-
     findall(Costo-Id,
-            ( evaluar_resumen(Id, DimsP, MedsP, si, Motivos),
+            ( evaluar_resumen(Id, DimsP, MedsP, Filtros, si, Motivos),
               costo(Motivos, Costo) ),
             Pares),
     keysort(Pares, Ordenados),
@@ -189,6 +233,7 @@ costo_motivo(si(sube(_, _, _, Camino)), C0, C) :- !,
     length(Camino, L), C is C0 + L - 1.
 costo_motivo(si(se_suma_todo(_, _)), C0, C) :- !, C is C0 + 1.
 costo_motivo(si(medida_derivada(_, _, _, _)), C0, C) :- !, C is C0 + 1.
+costo_motivo(si(filtro_aplica(_, _, _, _, _)), C0, C) :- !, C is C0 + 1.
 costo_motivo(_, C, C).
 
 %  mejor_resumen(+DimsP, +MedsP, -Id)

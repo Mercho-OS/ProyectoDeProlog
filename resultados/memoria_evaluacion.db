@@ -1,4 +1,5 @@
-created(1797455807.127089).
+created(1797456110.464143).
 assert(nivel_aprendido(tiempo,trimestre)).
 assert(sube_aprendido(mes,trimestre)).
 assert(sube_aprendido(trimestre,anio)).
+assert(alias_aprendido('sto domingo',santo_domingo_de_los_tsachilas)).
