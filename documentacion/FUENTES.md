@@ -12,7 +12,7 @@ SHA-256) al guardado en el repositorio.
 - **Institución:** Instituto Nacional de Estadística y Censos (INEC), Ecuador
 - **Licencia:** no aparece ni en la página ni en el archivo.
 - **Contenido:** códigos y nombres de provincias, cantones y parroquias. Hojas: `PROVINCIAS`, `CANTONES`, `PARROQUIAS` y `CODIGOS`.
-- **Uso en el proyecto:** jerarquía cantón → provincia de Azuay, Cañar y Loja (38 cantones), en `prolog/datos_dpa.pl`.
+- **Uso en el proyecto:** jerarquía cantón → provincia → país de las 24 provincias (222 cantones; se excluye la «Zona en estudio»), en `prolog/datos_dpa.pl`. Versión 1: solo Azuay, Cañar y Loja (38 cantones).
 
 ## 2. Ventas y compras 2023 (SRI)
 
@@ -23,7 +23,7 @@ SHA-256) al guardado en el repositorio.
 - **Licencia:** Creative Commons Attribution (CC-BY), http://www.opendefinition.org/licenses/cc-by
 - **Contenido:** valores declarados en el formulario 104 (IVA) por año, mes, provincia, cantón y sector económico (CIIU nivel 1); 47 996 filas.
 - **Formato:** separador `|`, decimales con coma, codificación ISO-8859-1.
-- **Uso en el proyecto:** `scripts/preparar_datos.py` toma las 7 959 filas de Azuay, Cañar y Loja (columna `TOTAL_VENTAS`) y calcula los resúmenes de `datos/procesados/`.
+- **Uso en el proyecto:** `scripts/preparar_datos.py` toma 47 967 filas de las 24 provincias (columna `TOTAL_VENTAS`; se descartan 14 sin provincia y 15 sin sector) y calcula los resúmenes de `datos/procesados/`. Versión 1: 7 959 filas de Azuay, Cañar y Loja.
 
 ## 3. Diccionario de datos del SRI
 

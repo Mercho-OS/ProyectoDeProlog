@@ -1,7 +1,8 @@
 # PD5 · ¿Este resumen sirve para responder esta pregunta?
 
-Proyecto final de ** Programación Declarativa (ICC505)**, Universidad del Azuay, 2026.
+Proyecto final de **Programación Declarativa (ICC505)**, Universidad del Azuay, 2026.
 Integrantes: Hernan Andres Merchan Rodriguez, Alan Daniel Maldonado Correa y Marco Rafael Rojas Vintimilla.
+Versión 2 (mejoras del examen supletorio): Hernan Andres Merchan Rodriguez.
 
 Dado un catálogo de **resúmenes ya preparados** (tablas agregadas de ventas) y una
 **pregunta de negocio en español**, el sistema decide en **SWI-Prolog** si cada
@@ -9,6 +10,19 @@ resumen sirve para responderla y **explica por qué sí o por qué no**. Por eje
 un resumen por *mes y cantón* sirve para preguntar por *año y provincia*, porque
 los meses se juntan en años y los cantones en provincias. En cambio, no sirve
 para preguntar por *producto*, porque esa dimensión no está en el resumen.
+
+## Versión 2 (mejoras del examen supletorio)
+
+Sobre la versión entregada en el examen final se resolvieron tres de las
+limitaciones que declaraba el artículo:
+
+| Mejora | Antes | Ahora |
+|---|---|---|
+| **Catálogo nacional** | Azuay, Cañar y Loja: 38 cantones y 7 959 filas del SRI; el nivel *país* era solo esas tres provincias | Las 24 provincias y 222 cantones de la DPA 2026, con 47 967 filas del SRI; el nivel *país* es el Ecuador completo |
+| **Medidas derivadas** | Un promedio nunca se podía volver a agregar | Si el resumen guarda suma y conteo, Prolog deduce que el promedio se calcula exacto como suma / conteo (resumen nuevo r6) |
+| **Filtros** | No había filtros («solo Azuay») | «Ventas por mes en Azuay», «en el cantón Cuenca», «en enero», «en 2023»; el sistema decide si el resumen distingue ese valor y aprende nombres nuevos («Sto. Domingo») |
+
+Los casos de prueba pasaron de 65 a 120 y las pruebas unitarias de 21 a 33.
 
 ## Arquitectura
 
@@ -71,16 +85,20 @@ cerrar su ventana o pulsar `Ctrl+C` y luego `halt.` en la terminal.
 
 | Pestaña | Para qué sirve |
 |---|---|
-| **Consulta** | Escribir una pregunta en español (por ejemplo «¿Cuánto se vendió por mes y provincia?») o elegir un ejemplo y pulsar **Consultar**. Prolog interpreta la pregunta y muestra cada resumen del catálogo como **Sirve** o **No sirve**, con los motivos, el veredicto de la línea base y el árbol de prueba. |
-| **Catálogo** | Muestra los resúmenes disponibles, las jerarquías (día → mes → año, cantón → provincia → país) y qué funciones de agregación se pueden reagregar. |
-| **Aprendizaje** | Enseñar al sistema un nivel nuevo (por ejemplo `trimestre` en *tiempo*), una relación de jerarquía (`mes` se agrega en `trimestre`) o un resumen nuevo. Lo aprendido se guarda en `prolog/aprendido.db` y se conserva al reiniciar el servidor. **Olvidar todo lo aprendido** deja el sistema como al inicio. |
-| **Evaluación** | Ejecuta los 65 casos de prueba en Prolog y muestra las métricas frente a la línea base y la comprobación numérica con los datos del SRI. |
+| **Consulta** | Escribir una pregunta en español (por ejemplo «¿Cuánto se vendió por mes y provincia?» o «Venta promedio por cantón en la provincia de Loja») o elegir un ejemplo y pulsar **Consultar**. Prolog interpreta la pregunta (dimensiones, medida y filtros) y muestra cada resumen del catálogo como **Sirve** o **No sirve**, con los motivos, el veredicto de la línea base y el árbol de prueba. |
+| **Catálogo** | Muestra los resúmenes disponibles, las jerarquías (día → mes → año, cantón → provincia → país), qué funciones de agregación se pueden reagregar o calcular (promedio = suma / conteo) y cuántos miembros reales hay en cada nivel. |
+| **Aprendizaje** | Enseñar al sistema un nivel nuevo (por ejemplo `trimestre` en *tiempo*), una relación de jerarquía (`mes` se agrega en `trimestre`), un resumen nuevo (con una o varias funciones) u otro nombre para un valor de los filtros («Sto. Domingo» = «Santo Domingo de los Tsáchilas»). Lo aprendido se guarda en `prolog/aprendido.db` y se conserva al reiniciar el servidor. **Olvidar todo lo aprendido** deja el sistema como al inicio. |
+| **Evaluación** | Ejecuta los 120 casos de prueba en Prolog y muestra las métricas frente a la línea base y la comprobación numérica con los datos del SRI. |
 
 Ejemplo del ciclo de aprendizaje:
 1. En **Consulta**, preguntar «Ventas por trimestre y provincia». El sistema responde que no conoce el nivel *trimestre*.
 2. En **Aprendizaje**, guardar el nivel `trimestre` en la dimensión *tiempo* y las relaciones `mes → trimestre` y `trimestre → año`.
 3. Reiniciar el servidor Prolog.
 4. Repetir la pregunta: ahora el resumen r1 (mes y cantón) sirve, porque cada mes se agrega en su trimestre.
+
+Lo mismo con un filtro: «Ventas por mes en Sto. Domingo» no se entiende hasta
+enseñar, en **Aprendizaje → Otro nombre para un valor**, que «Sto. Domingo» es
+«Santo Domingo de los Tsáchilas». Después de reiniciar, r1 y r6 sirven.
 
 **Consola de Prolog** (sin interfaz): `swipl prolog/cargar.pl`. Las consultas de
 ejemplo están en `documentacion/EVIDENCIA.md`, por ejemplo `?- se_agrega_en(dia, X).`
@@ -93,22 +111,27 @@ Ejecutar desde la carpeta del proyecto, en este orden:
 python scripts/preparar_datos.py        # 1. datos originales -> prolog/datos_dpa.pl y datos/procesados/*.csv
 python scripts/verificar_exactitud.py   # 2. comprobación numérica -> resultados/exactitud.csv
 swipl pruebas/evaluar.pl                 # 3. casos de prueba vs línea base -> resultados/*.csv
-swipl -g run_tests -t halt pruebas/test_reglas.pl   # 4. 21 pruebas unitarias (plunit)
+swipl -g run_tests -t halt pruebas/test_reglas.pl   # 4. 33 pruebas unitarias (plunit)
 ```
 
-Resultados obtenidos (65 casos: 60 con el conocimiento base y 5 después de
-aprender *trimestre*):
+Resultados obtenidos (120 casos: 18 preguntas × 6 resúmenes con el conocimiento
+base, y 12 después de aprender *trimestre* y el nombre «sto domingo»):
 
 | Método | Exactitud | Precisión | Sensibilidad | F1 | Explicación correcta |
 |---|---|---|---|---|---|
-| Reglas en Prolog | 1.000 (65/65) | 1.000 | 1.000 | 1.000 | 1.000 (65/65) |
-| Línea base (coincidencia exacta) | 0.785 (51/65) | 1.000 | 0.176 | 0.299 | 0 (no explica) |
+| Reglas en Prolog | 1.000 (120/120) | 1.000 | 1.000 | 1.000 | 1.000 (120/120) |
+| Línea base (coincidencia exacta) | 0.717 (86/120) | 1.000 | 0.128 | 0.227 | 0 (no explica) |
 
-Comprobación numérica con los datos del SRI (`resultados/exactitud.csv`):
+La gramática DCG interpreta correctamente las 18 preguntas (`resultados/interpretacion.csv`).
+
+Comprobación numérica con los datos del SRI (`resultados/exactitud.csv`), en
+las 24 provincias:
 - Reagregar la **suma** del resumen por mes y cantón da exactamente el total por
-  provincia, en las tres provincias.
-- Promediar los **promedios** se equivoca entre −10,5 % y −27 %. Eso respalda la
+  provincia.
+- Promediar los **promedios** (r4) se equivoca entre −0,66 % y −27 %. Eso respalda la
   regla de que un promedio no se puede reagregar.
+- Calcular el promedio como **suma / conteo** desde r6 da 0 % de error: es la
+  medida derivada que Prolog acepta.
 
 **Limitación:** los casos de prueba los diseñó y etiquetó el propio equipo, a
 mano y antes de ejecutar el sistema. El 100 % mide que las reglas cumplen la
@@ -120,10 +143,10 @@ especificación; no mide su desempeño frente a preguntas o catálogos desconoci
 prolog/
   cargar.pl         carga todo el sistema
   jerarquias.pl     dimensiones, niveles y jerarquías (hechos)
-  datos_dpa.pl      38 cantones, 3 provincias y 12 meses reales (GENERADO)
-  medidas.pl        medidas y funciones reagregables (hechos)
-  catalogo.pl       5 resúmenes (hechos)
-  preguntas.pl      12 preguntas de ejemplo (hechos)
+  datos_dpa.pl      24 provincias, 222 cantones, 12 meses y sus nombres (GENERADO)
+  medidas.pl        medidas, funciones reagregables y derivadas (hechos)
+  catalogo.pl       6 resúmenes (hechos)
+  preguntas.pl      18 preguntas de ejemplo, 6 con filtros (hechos)
   reglas.pl         decisión, recursividad, consultas
   linea_base.pl     regla simple para comparar
   explicacion.pl    motivos -> texto en español
@@ -132,7 +155,7 @@ prolog/
   aprendizaje.pl    aprendizaje persistente (library(persistency))
   servidor.pl       servidor HTTP/JSON
 interfaz/app.py     interfaz Streamlit
-pruebas/            casos.pl (65 casos), evaluar.pl, test_reglas.pl (plunit)
+pruebas/            casos.pl (120 casos), evaluar.pl, test_reglas.pl (plunit)
 scripts/            preparar_datos.py, verificar_exactitud.py
 datos/              originales/ (INEC, SRI) y procesados/ (resúmenes calculados)
 resultados/         casos_resultados.csv, metricas.csv, interpretacion.csv,
@@ -147,9 +170,13 @@ documentacion/      FUENTES.md (datos y enlaces), EVIDENCIA.md (características
 
 Se usan la División Político-Administrativa 2026 del INEC y las ventas 2023
 del SRI. Las fuentes, enlaces, fechas y licencias están en
-`documentacion/FUENTES.md`. Para mantener la base de conocimiento pequeña se usan solo Azuay, Cañar y Loja
-(7 959 filas del SRI y 38 cantones). Por eso el nivel *país* del resumen r3
-representa el total de esas tres provincias.
+`documentacion/FUENTES.md`. Desde la versión 2 se usan las 24 provincias y los
+222 cantones de la DPA, con 47 967 filas del SRI. Se descartan la «Zona en
+estudio» de la DPA, 14 filas del SRI sin provincia y 15 sin sector. Seis
+cantones que el SRI escribe distinto que la DPA (por ejemplo «Quito» y
+«Distrito Metropolitano de Quito», o La Concordia, que el SRI registra en
+Esmeraldas) se cruzan con la tabla `EQUIVALENCIAS` de
+`scripts/preparar_datos.py`.
 
 ## Aprendizaje
 
