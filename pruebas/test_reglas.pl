@@ -86,6 +86,16 @@ test(filtro_homonimo_con_pista, [true(F == [filtro(geografia, canton, loja_canto
 test(filtro_desconocido, [true(F == [desconocido('sto domingo')])]) :-
     interpretar('Ventas por mes en Sto. Domingo', _, _, F).
 
+% Prueba ciega: formas de preguntar que la gramatica original no leia.
+test(filtro_sin_en, [true(F == [filtro(geografia, canton, guayaquil)])]) :-
+    interpretar('dame las ventas por mes de guayaquil', [tiempo-mes], _, F).
+test(sinonimos_y_adjetivos, [true(D-M == [tiempo-mes]-[ventas-promedio])]) :-
+    interpretar('muestrame la media de facturacion mensual', D, M, []).
+test(nombre_mas_largo, [true(F == [filtro(geografia, provincia, zamora_chinchipe)])]) :-
+    interpretar('ventas promedio por mes en zamora chinchipe', _, _, F).
+test(palabra_desconocida_no_se_ignora, [true(F == [desconocido('sector comercio')])]) :-
+    interpretar('Dame las ventas del sector comercio por provincia', _, _, F).
+
 :- end_tests(parser).
 
 :- begin_tests(filtros, [setup(memoria_de_prueba)]).
@@ -104,6 +114,12 @@ test(filtro_sin_dimension_no, [true(V == no)]) :-
 test(linea_base_filtro_exacto, [true(V == si)]) :-
     linea_base([tiempo-anio, geografia-provincia], [ventas-suma],
                [geografia-provincia], [ventas-suma], [filtro(tiempo, anio, '2023')], V).
+test(filtro_un_solo_valor_no_reagrega, [true(V == si)]) :-
+    % "promedio en Machala en mayo": queda una sola celda de r4, no hay
+    % nada que volver a agregar y el promedio guardado sirve.
+    evaluar([tiempo-mes, geografia-canton], [ventas-promedio],
+            [], [ventas-promedio],
+            [filtro(geografia, canton, machala), filtro(tiempo, mes, '2023-05')], V, _).
 
 :- end_tests(filtros).
 

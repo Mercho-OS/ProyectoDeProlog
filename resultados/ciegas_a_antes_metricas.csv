@@ -1,0 +1,9 @@
+prueba,metodo,casos,aciertos,exactitud,precision,sensibilidad,f1
+extremo_a_extremo,prolog,180,147,0.817,0.719,0.489,0.582
+extremo_a_extremo,linea_base,180,137,0.761,0.833,0.106,0.188
+lectura_correcta,prolog,150,149,0.993,1,0.979,0.989
+lectura_correcta,linea_base,150,113,0.753,1,0.213,0.351
+dcg_lecturas_correctas,-,25,8,-,-,-,-
+fuera_de_alcance_rechazadas,-,5,4,-,-,-,-
+preguntas_todo_bien,prolog,30,14,-,-,-,-
+preguntas_todo_bien,linea_base,30,11,-,-,-,-

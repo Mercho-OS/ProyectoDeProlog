@@ -1,0 +1,31 @@
+id,texto,alcance,interpretacion_dcg,lectura,sirven_esperado,sirven_prolog,sirven_linea_base,sirven_prolog_lectura_correcta,sirven_base_lectura_correcta,acierta_prolog,acierta_linea_base
+c01,¿Cuánto se vendió en total en Pichincha en 2023?,dentro,fallo,no_entendida,r1 r2 r6,,,r1 r2 r6,r2,no,no
+c02,dame las ventas por mes de guayaquil,dentro,"i([tiempo-mes,desconocida-de,desconocida-guayaquil],[ventas-suma],[])",incorrecta,r1 r6,,,r1 r6,r1 r6,no,no
+c03,Muéstrame el promedio de ventas por provincia,dentro,"i([geografia-provincia],[ventas-promedio],[])",correcta,r6,r6,,r6,,si,no
+c04,facturacion total del pais,dentro,fallo,no_entendida,r1 r2 r3 r5 r6,,,r1 r2 r3 r5 r6,,no,no
+c05,¿Cuál fue la venta promedio diaria en Cuenca?,dentro,fallo,no_entendida,,,,,,si,si
+c06,ventas anuales por canton en manabi,dentro,"i([geografia-canton],[ventas-suma],[filtro(geografia,provincia,manabi)])",incorrecta,r1 r6,r1 r5 r6,r5,r1 r6,,no,no
+c07,¿Cuánto facturó Santo Domingo en marzo?,dentro,fallo,no_entendida,r1 r6,,,r1 r6,,no,no
+c08,Total vendido por provincia en diciembre,dentro,"i([geografia-provincia],[ventas-suma],[filtro(tiempo,mes,'2023-12')])",correcta,r1 r6,r1 r6,,r1 r6,,si,no
+c09,muestrame la media de ventas mensual en Loja,dentro,fallo,no_entendida,r6,,,r6,,no,no
+c10,¿Cuál es el monto vendido por día en Quito durante julio?,dentro,fallo,no_entendida,,,,,,si,si
+c11,ventas totales Morona Santiago,dentro,"i([],[ventas-suma],[])",incorrecta,r1 r2 r5 r6,r1 r2 r3 r5 r6,,r1 r2 r5 r6,,no,no
+c12,Dame el total de ventas de Galápagos por mes,dentro,"i([tiempo-mes],[ventas-suma],[])",incorrecta,r1 r6,r1 r3 r6,,r1 r6,,no,no
+c13,¿Qué cantón vendió más en El Oro?,dentro,fallo,no_entendida,r1 r5 r6,,,r1 r5 r6,r5,no,no
+c14,promedio de facturacion por canton,dentro,fallo,no_entendida,r6,,,r6,,no,no
+c15,Ventas diarias del Ecuador en enero,dentro,fallo,no_entendida,,,,,,si,si
+c16,¿cuánto se vendió en Esmeraldas cada mes?,dentro,"i([],[ventas-suma],[filtro(geografia,provincia,esmeraldas)])",incorrecta,r1 r6,r1 r2 r5 r6,,r1 r6,,no,no
+c17,lo vendido en ambato por dia,dentro,"i([tiempo-dia],[ventas-suma],[filtro(geografia,canton,ambato)])",correcta,,,,,,si,si
+c18,Monto total de ventas por cantón en Tungurahua en agosto,dentro,"i([geografia-canton],[ventas-suma],[filtro(geografia,provincia,tungurahua),filtro(tiempo,mes,'2023-08')])",correcta,r1 r6,r1 r6,r1 r6,r1 r6,r1 r6,si,si
+c19,dame la media anual de ventas en Sto. Domingo de los Tsáchilas,dentro,"i([],[ventas-suma],[desconocido('sto domingo de los tsachilas')])",incorrecta,r6,,,r6,,no,no
+c20,¿Cuál fue el promedio de ventas en Machala en el mes de mayo?,dentro,"i([],[ventas-promedio],[filtro(geografia,canton,machala),filtro(tiempo,mes,'2023-05')])",correcta,r4 r6,r6,r4,r6,r4,no,no
+c21,VENTAS POR PROVINCIA,dentro,"i([geografia-provincia],[ventas-suma],[])",correcta,r1 r2 r5 r6,r1 r2 r5 r6,,r1 r2 r5 r6,,si,no
+c22,Facturación mensual de Santa Elena,dentro,fallo,no_entendida,r1 r6,,,r1 r6,,no,no
+c23,¿Cuánto vendió Manta en total?,dentro,fallo,no_entendida,r1 r5 r6,,,r1 r5 r6,r5,no,no
+c24,ventas promedio por mes en zamora chinchipe,dentro,"i([tiempo-mes],[ventas-promedio],[filtro(geografia,provincia,zamora_chinchipe)])",correcta,r6,r6,,r6,,si,no
+c25,Muéstrame el total vendido en Ibarra en febrero,dentro,"i([],[ventas-suma],[filtro(geografia,canton,ibarra),filtro(tiempo,mes,'2023-02')])",correcta,r1 r6,r1 r6,r1 r6,r1 r6,r1 r6,si,si
+c26,¿Cuánto se vendió en Pichincha en 2022?,fuera,"i([],[ventas-suma],[filtro(geografia,provincia,pichincha),desconocido('2022')])",entendida,,,,-,-,si,si
+c27,ventas por semana en Guayas,fuera,"i([desconocida-semana],[ventas-suma],[filtro(geografia,provincia,guayas)])",entendida,,,,-,-,si,si
+c28,¿Cuáles fueron los productos más vendidos en Cuenca?,fuera,fallo,no_entendida,,,,-,-,si,si
+c29,Dame las ventas del sector comercio por provincia,fuera,"i([geografia-provincia],[ventas-suma],[])",entendida,,r1 r2 r5 r6,,-,-,no,si
+c30,¿Quiénes son los clientes que más compraron en Quito?,fuera,fallo,no_entendida,,,,-,-,si,si

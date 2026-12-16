@@ -44,103 +44,106 @@ sin_tilde('\u00fc', u) :- !.
 sin_tilde('\u00f1', n) :- !.
 sin_tilde(C, C).
 
-% Gramatica
+% Gramatica (version 2: lectura por piezas)
+%
+% La pregunta se lee como una secuencia de PIEZAS, en cualquier orden:
+%   la medida      "ventas", "facturacion", "lo vendido", "promedio", "media"
+%   dimensiones    "por mes", "mensual", "anuales", "que canton", "cada mes"
+%   filtros        "en Azuay", "de Guayaquil", "Morona Santiago", "en el mes
+%                  de mayo", "durante julio", "en 2023"
+%   relleno        palabras conocidas que no aportan ("dame", "cuanto", "se")
+% Una palabra que no es nada de lo anterior NO se ignora: se devuelve como
+% desconocida (dimension desconocida si va despues de "por"; si no, valor
+% desconocido), para que el sistema diga que no la entiende en lugar de
+% responder otra pregunta. Debe haber al menos una palabra de ventas.
 
-consulta(Dims, [Med], Filtros) -->
-    relleno, medida(Med), filtros(F1), relleno, [por], dimensiones(Dims),
-    filtros(F2), { append(F1, F2, Filtros) }.
-consulta([], [Med], Filtros) -->
-    relleno, medida(Med), filtros(Filtros), relleno.
+consulta(Dims, [ventas-Funcion], Filtros) -->
+    piezas(Piezas),
+    { memberchk(venta, Piezas),
+      funcion_pedida(Piezas, Funcion),
+      findall(D, member(dim(D), Piezas), Dims0), sin_repetir(Dims0, Dims),
+      findall(F, member(filtro(F), Piezas), Filtros) }.
 
-%  relleno: palabras que no aportan ("cuales son las", "dame el").
-%  Se prueba primero con cero palabras y, por BACKTRACKING, con mas.
-relleno --> [].
-relleno --> [Palabra], { \+ palabra_clave(Palabra) }, relleno.
+%  piezas(-Lista): RECURSIVIDAD en la gramatica, una pieza a la vez.
+piezas([P|Ps]) --> pieza(P), !, piezas(Ps).
+piezas([])     --> [].
 
-palabra_clave(por).
-palabra_clave(en).
-palabra_clave(P) :- palabra_medida(P).
+%  pieza(-Pieza): se prueban en orden; el primer tipo que encaja se queda.
+pieza(filtro(filtro(Dim, Nivel, Miembro))) -->        % "en el canton Loja"
+    preposicion, articulo, [P], { palabra_nivel(P, Nivel), nivel(Dim, Nivel) },
+    opcional([de]), nombre(Nivel, Miembro).
+pieza(filtro(filtro(Dim, Nivel, Miembro))) -->        % "Azuay", "el oro"
+    nombre(Nivel, Miembro), { nivel(Dim, Nivel) }.
+pieza(dim(Dim-Nivel)) -->                             % "mes", "anuales"
+    [P], { palabra_nivel(P, Nivel), nivel(Dim, Nivel) }.
+pieza(dim(desconocida-P)) -->                         % "por trimestre"
+    [por], articulo, [P], { desconocida(P) }.
+pieza(venta) --> [P], { palabra_venta(P) }.
+pieza(funcion(F)) --> [P], { palabra_funcion(P, F) }.
+pieza(nada) --> [P], { relleno(P) }.
+pieza(filtro(desconocido(Texto))) -->                 % "sto domingo"
+    desconocidas(Ps), { atomic_list_concat(Ps, ' ', Texto) }.
 
-%  medida(-Medida-Funcion)
-medida(ventas-promedio) --> [promedio], opcional([de]), opcional([las]), ventas.
-medida(ventas-promedio) --> ventas, [promedio].
-medida(ventas-promedio) --> ventas, [promedios].
-medida(ventas-maximo)   --> [maximo], opcional([de]), opcional([las]), ventas.
-medida(ventas-minimo)   --> [minimo], opcional([de]), opcional([las]), ventas.
-medida(ventas-suma)     --> opcional([total]), opcional([de]), opcional([las]), ventas, opcional([totales]).
+preposicion --> [P], { member(P, [en, de, del, durante, para]) }.
+preposicion --> [].
 
-ventas --> [P], { palabra_venta(P) }.
-
-palabra_venta(ventas).
-palabra_venta(venta).
-palabra_venta(vendio).
-palabra_venta(vendieron).
-palabra_venta(vendido).
-
-palabra_medida(P) :- palabra_venta(P).
-palabra_medida(promedio).
-palabra_medida(maximo).
-palabra_medida(minimo).
-palabra_medida(total).
+articulo --> [].
+articulo --> [P], { member(P, [el, la, los, las, cada]) }.
 
 opcional(Lista) --> Lista.
 opcional(_)     --> [].
 
-%  dimensiones(-Lista): RECURSIVIDAD en la gramatica.
-dimensiones([D|Ds]) --> dimension(D), separador, dimensiones(Ds).
-dimensiones([D])    --> dimension(D).
-
-separador --> [y].
-separador --> [e].
-separador --> [].
-
-dimension(Dim-Nivel) -->
-    articulo, [Palabra],
-    { palabra_nivel(Palabra, Nivel), nivel(Dim, Nivel) }, !.
-dimension(desconocida-Palabra) -->
-    articulo, [Palabra],
-    { \+ palabra_nivel(Palabra, _), \+ separador_palabra(Palabra),
-      \+ palabra_clave(Palabra) }.
-
-articulo --> [].
-articulo --> [cada].
-articulo --> [el].
-articulo --> [la].
-
-separador_palabra(y).
-separador_palabra(e).
-
-% FILTROS (version 2)
-
-%  filtros(-Lista): RECURSIVIDAD en la gramatica, igual que dimensiones//1.
-%  Primero se intenta leer un filtro y, por BACKTRACKING, ninguno.
-filtros([F|Fs]) --> filtro(F), opcional_separador, filtros(Fs).
-filtros([])     --> [].
-
-opcional_separador --> [y].
-opcional_separador --> [].
-
-%  filtro(-Filtro)
-%   "en Azuay", "en la provincia de Loja", "en el canton Loja", "en enero",
-%   "en 2023". La pista de nivel ("canton") distingue los homonimos.
-filtro(filtro(Dim, Nivel, Miembro)) -->
-    [en], articulo, pista_nivel(Nivel), palabras(Ps),
+%  nombre(?Nivel, -Miembro): el nombre de un lugar, mes o anio conocido.
+%   palabras//1 prueba primero la secuencia MAS LARGA ("zamora chinchipe"
+%   antes que "zamora") y, por BACKTRACKING, las mas cortas.
+nombre(Nivel, Miembro) -->
+    palabras(Ps),
     { Ps \== [], atomic_list_concat(Ps, ' ', Texto),
-      alias(Texto, Miembro), miembro(Nivel, Miembro), nivel(Dim, Nivel) }, !.
-filtro(desconocido(Texto)) -->
-    [en], articulo, pista_nivel(_), palabras(Ps),
-    { Ps \== [], atomic_list_concat(Ps, ' ', Texto) }.
+      alias(Texto, Miembro), miembro(Nivel, Miembro) }, !.
 
-%  pista_nivel(?Nivel): "provincia de", "canton", "el mes de"... o nada.
-pista_nivel(Nivel) --> [P], { palabra_nivel(P, Nivel) }, opcional([de]).
-pista_nivel(_)     --> [].
+palabras([P|Ps]) --> [P], palabras(Ps).
+palabras([])     --> [].
 
-%  palabras(-Lista): las palabras del valor, hasta "por", "y" o el final.
-%   Se prueba primero la lista mas larga ("santa isabel") y, por
-%   BACKTRACKING, las mas cortas.
-palabras([P|Ps]) -->
-    [P], { \+ palabra_clave(P), \+ separador_palabra(P) }, palabras(Ps).
-palabras([]) --> [].
+%  desconocidas(-Lista): palabras seguidas que el sistema no conoce. Puede
+%  incluir "de", "los"... en medio ("sto domingo de los tsachilas").
+desconocidas([P|Ps]) --> [P], { desconocida(P) }, resto_desconocido(Ps).
+resto_desconocido(Ps) -->
+    rellenos(Rs), { Rs \== [] }, desconocidas(Ps0), !, { append(Rs, Ps0, Ps) }.
+resto_desconocido([P|Ps]) --> [P], { desconocida(P) }, !, resto_desconocido(Ps).
+resto_desconocido([]) --> [].
+
+rellenos([R|Rs]) --> [R], { relleno(R) }, rellenos(Rs).
+rellenos([])     --> [].
+
+%  desconocida(+Palabra): NEGACION POR FALLO, no es nada que se conozca.
+desconocida(P) :-
+    \+ palabra_nivel(P, _), \+ palabra_venta(P), \+ palabra_funcion(P, _),
+    \+ relleno(P), \+ alias(P, _).
+
+funcion_pedida(Piezas, F) :- member(funcion(F), Piezas), F \== suma, !.
+funcion_pedida(_, suma).
+
+sin_repetir([], []).
+sin_repetir([X|Xs], [X|Ys]) :- exclude(==(X), Xs, Zs), sin_repetir(Zs, Ys).
+
+%  Vocabulario
+palabra_venta(P) :- member(P, [ventas, venta, vendio, vendieron, vendido, vendidos,
+                               vendida, vendidas, vender, facturacion, facturaciones,
+                               facturo, facturaron, facturado, facturada]).
+
+palabra_funcion(P, promedio) :- member(P, [promedio, promedios, media, medias]).
+palabra_funcion(P, maximo)   :- member(P, [maximo, maxima]).
+palabra_funcion(P, minimo)   :- member(P, [minimo, minima]).
+palabra_funcion(P, suma)     :- member(P, [total, totales, suma, sumado]).
+
+%  relleno(+Palabra): palabras conocidas que no cambian la pregunta.
+relleno(P) :- member(P, [
+    a, al, como, con, cual, cuales, cuanto, cuanta, cuantos, cuantas, da, dame,
+    de, del, di, dime, durante, e, el, en, es, esta, este, fue, fueron, hay, hubo,
+    indica, indicame, la, las, le, lo, los, me, mostrar, mostrame, muestra,
+    muestrame, monto, montos, necesito, o, para, por, que, quiero, quisiera,
+    se, son, su, sus, tuvo, un, una, valor, ver, y, mas, menos, todo, todos,
+    toda, todas, quien, quienes, saber, consultar, cada, importe]).
 
 %  alias(?Texto, ?Miembro): nombres que reconoce la gramatica (datos de la
 %  DPA y del tiempo, mas los alias que ensena el usuario).
@@ -163,5 +166,8 @@ sinonimo(mensual, mes).
 sinonimo(diario, dia).
 sinonimo(diaria, dia).
 sinonimo(diarias, dia).
+sinonimo(diarios, dia).
+sinonimo(anuales, anio).
+sinonimo(mensuales, mes).
 sinonimo(provincial, provincia).
 sinonimo(cantonal, canton).

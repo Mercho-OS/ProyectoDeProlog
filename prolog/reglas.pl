@@ -78,7 +78,7 @@ evaluar(DimsR, MedsR, DimsP, MedsP, Veredicto, Motivos) :-
 evaluar(DimsR, MedsR, DimsP, MedsP, Filtros, Veredicto, Motivos) :-
     revisar_dimensiones(DimsP, DimsR, MotivosDim),
     revisar_filtros(Filtros, DimsR, MotivosFiltro),
-    dimensiones_sobrantes(DimsR, DimsP, Sobrantes),
+    dimensiones_sobrantes(DimsR, DimsP, Filtros, Sobrantes),
     findall(si(se_suma_todo(D, N)), member(D-N, Sobrantes), MotivosSobrantes),
     (   ( memberchk(si(sube(_, _, _, _)), MotivosDim) ; Sobrantes \== [] )
     ->  Reagrega = true
@@ -140,14 +140,19 @@ revisar_filtro(filtro(D, NF, V), DimsR, si(filtro_aplica(D, NR, NF, V, Cuantos))
 revisar_filtro(filtro(D, NF, V), DimsR, no(filtro_nivel_grueso(D, NR, NF, V))) :-
     member(D-NR, DimsR).
 
-%  dimensiones_sobrantes(+DimsR, +DimsP, -Sobrantes)
+%  dimensiones_sobrantes(+DimsR, +DimsP, +Filtros, -Sobrantes)
 %   Dimensiones que tiene el resumen pero que la pregunta no pide: para
 %   responder hay que sumar todos sus valores (se "colapsan").
-dimensiones_sobrantes(DimsR, DimsP, Sobrantes) :-
-    exclude(pedida_en(DimsP), DimsR, Sobrantes).  % ORDEN SUPERIOR
+%   Excepcion: si un filtro fija esa dimension en un solo valor del mismo
+%   nivel del resumen ("en Machala", resumen por canton), queda un unico
+%   valor y no hay nada que volver a agregar.
+dimensiones_sobrantes(DimsR, DimsP, Filtros, Sobrantes) :-
+    exclude(pedida_en(DimsP, Filtros), DimsR, Sobrantes).  % ORDEN SUPERIOR
 
-pedida_en(DimsP, D-_) :-
-    memberchk(D-_, DimsP).
+pedida_en(DimsP, _, D-_) :-
+    memberchk(D-_, DimsP), !.
+pedida_en(_, Filtros, D-N) :-
+    memberchk(filtro(D, N, _), Filtros).
 
 %  revisar_medidas(+MedsP, +MedsR, +Reagrega, -Motivos)
 %   Segunda recursion sobre listas: una medida a la vez.

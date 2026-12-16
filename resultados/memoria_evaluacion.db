@@ -1,4 +1,4 @@
-created(1797456110.464143).
+created(1797461306.563751).
 assert(nivel_aprendido(tiempo,trimestre)).
 assert(sube_aprendido(mes,trimestre)).
 assert(sube_aprendido(trimestre,anio)).

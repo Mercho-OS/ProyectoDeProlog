@@ -1,6 +1,6 @@
 :- encoding(utf8).
-% preguntas_ciegas.pl
-% PRUEBA CIEGA (version 2): 30 preguntas que NO se usaron para construir
+% preguntas_ciegas_a.pl
+% PRUEBA CIEGA, CONJUNTO A (version 2): 30 preguntas que NO se usaron para construir
 % el sistema.
 %
 % - Las escribio un modelo de lenguaje (subagente) que no tuvo acceso al
