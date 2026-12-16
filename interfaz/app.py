@@ -168,11 +168,15 @@ with tab_consulta:
                            label_visibility="collapsed")
     with st.form("consulta", border=False):
         c1, c2 = st.columns([5, 1], vertical_alignment="bottom")
-        texto = c1.text_input("Pregunta", "" if ejemplo == "Escribir una pregunta" else ejemplo,
+        # Enlace directo a una pregunta: http://localhost:8501/?pregunta=ventas+por+mes+en+Azuay
+        inicial = st.query_params.get("pregunta", "")
+        texto = c1.text_input("Pregunta", inicial if ejemplo == "Escribir una pregunta" else ejemplo,
                               placeholder="ventas por mes y provincia")
         enviar = c2.form_submit_button("Consultar", type="primary", use_container_width=True)
     if enviar and texto.strip():
         st.session_state["respuesta"] = post("/api/consultar", {"texto": texto})
+    elif "respuesta" not in st.session_state and inicial:
+        st.session_state["respuesta"] = post("/api/consultar", {"texto": inicial})
 
     resp = st.session_state.get("respuesta")
     if resp:

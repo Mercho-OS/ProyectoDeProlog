@@ -11,13 +11,20 @@ Es un short paper en la plantilla **oficial de Word de Springer LNCS**
 (`splnproc2510`), escrito según las secciones 5.1 a 5.4 del enunciado. Ocupa 8
 páginas con las referencias, más el anexo de IA, que no cuenta en la extensión.
 
-- **Video de funcionamiento:** https://youtu.be/mJUq6I2kNJQ (nota al pie 1).
-  Los minutos de la Tabla 2 corresponden a este video.
+- **Versión 2 (examen supletorio):** el artículo describe las tres mejoras
+  (catálogo nacional, filtros y medidas derivadas) y los resultados nuevos:
+  120 casos, Tabla 1 con r6, Tabla 2 con los predicados nuevos, Tabla 3 con la
+  línea base de 86/120 y Tabla 4 con el error del promedio derivado.
+- **Video de funcionamiento:** la nota al pie 1 todavía enlaza el video de la
+  versión 1 (https://youtu.be/mJUq6I2kNJQ). Al grabar el video de la versión 2
+  hay que cambiar el enlace y llenar la columna «Minuto» de la Tabla 2, que
+  ahora tiene «—».
 - **Prompts y respuestas del anexo de IA:** `documentacion/ANEXO_IA.md`.
 - **Figuras:** también están como imágenes sueltas en `articulo/figuras/`:
   `arquitectura.png` (Figura 1) e `interfaz.png` (Figura 3, captura de la
-  pestaña Consulta). En el artículo, la Figura 3 está al 72 % de su tamaño para
-  que no pase de 8 páginas.
+  pestaña Consulta para «Venta promedio por cantón en la provincia de Loja»).
+  Se puede repetir abriendo
+  `http://localhost:8501/?pregunta=Venta promedio por cantón en la provincia de Loja`.
 
 ## Si hay que volver a editarlo
 
