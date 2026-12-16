@@ -298,11 +298,14 @@ with tab_evaluacion:
     st.caption("Ejecuta en Prolog los casos con respuesta conocida (pruebas/evaluar.pl) "
                "y compara la solución con la línea base de coincidencia exacta.")
     if st.button("Ejecutar evaluación", type="primary"):
+        salidas = []
         with st.spinner("Evaluando casos en Prolog"):
-            salida = subprocess.run([swipl(), os.path.join(RAIZ, "pruebas", "evaluar.pl")],
-                                    capture_output=True, text=True, encoding="utf-8", cwd=RAIZ)
+            for args in (["evaluar.pl"], ["evaluar_ciegas.pl", "a"], ["evaluar_ciegas.pl", "b"]):
+                r = subprocess.run([swipl(), os.path.join(RAIZ, "pruebas", args[0])] + args[1:],
+                                   capture_output=True, text=True, encoding="utf-8", cwd=RAIZ)
+                salidas.append(r.stdout + r.stderr)
         with st.expander("Salida de Prolog"):
-            st.code(salida.stdout + salida.stderr, language="text")
+            st.code("\n".join(salidas), language="text")
 
     metricas = leer_csv("metricas.csv")
     if metricas:
@@ -325,6 +328,36 @@ with tab_evaluacion:
                        "Precisión": f["precision"], "Sensibilidad": f["sensibilidad"],
                        "F1": f["f1"], "Explicación": f["calidad_explicacion"]} for f in metricas],
                      hide_index=True, use_container_width=True)
+
+    # Prueba ciega: preguntas que no se usaron para construir el sistema
+    conjuntos = [("A, código congelado", "ciegas_a_antes_metricas.csv"),
+                 ("A, después de corregir", "ciegas_a_metricas.csv"),
+                 ("B, validación", "ciegas_b_metricas.csv")]
+    filas_ciegas = []
+    for nombre, archivo in conjuntos:
+        datos = leer_csv(archivo)
+        if not datos:
+            continue
+        d = {(f["prueba"], f["metodo"]): f for f in datos}
+        p, b = d[("extremo_a_extremo", "prolog")], d[("extremo_a_extremo", "linea_base")]
+        lect = d[("dcg_lecturas_correctas", "-")]
+        fuera = d[("fuera_de_alcance_rechazadas", "-")]
+        tp, tb = d[("preguntas_todo_bien", "prolog")], d[("preguntas_todo_bien", "linea_base")]
+        filas_ciegas.append({
+            "Conjunto": nombre,
+            "Lectura DCG": f"{lect['aciertos']}/{lect['casos']}",
+            "Fuera de alcance rechazadas": f"{fuera['aciertos']}/{fuera['casos']}",
+            "Preguntas bien (Prolog)": f"{tp['aciertos']}/{tp['casos']}",
+            "Preguntas bien (base)": f"{tb['aciertos']}/{tb['casos']}",
+            "Exactitud Prolog": p["exactitud"], "Sensibilidad Prolog": p["sensibilidad"],
+            "Precisión Prolog": p["precision"],
+            "Exactitud base": b["exactitud"], "Sensibilidad base": b["sensibilidad"]})
+    if filas_ciegas:
+        etiqueta("Prueba ciega · preguntas nuevas")
+        st.dataframe(filas_ciegas, hide_index=True, use_container_width=True)
+        st.caption("Preguntas escritas por un modelo de lenguaje sin acceso al código "
+                   "(pruebas/preguntas_ciegas_a.pl y _b.pl). El conjunto A guió las correcciones "
+                   "de la gramática; el B se generó después y se evaluó una sola vez.")
 
     exactitud = leer_csv("exactitud.csv")
     if exactitud:

@@ -13,7 +13,7 @@ para preguntar por *producto*, porque esa dimensión no está en el resumen.
 
 ## Versión 2 (mejoras del examen supletorio)
 
-Sobre la versión entregada en el examen final se resolvieron tres de las
+Sobre la versión entregada en el examen final se resolvieron cuatro de las
 limitaciones que declaraba el artículo:
 
 | Mejora | Antes | Ahora |
@@ -21,8 +21,9 @@ limitaciones que declaraba el artículo:
 | **Catálogo nacional** | Azuay, Cañar y Loja: 38 cantones y 7 959 filas del SRI; el nivel *país* era solo esas tres provincias | Las 24 provincias y 222 cantones de la DPA 2026, con 47 967 filas del SRI; el nivel *país* es el Ecuador completo |
 | **Medidas derivadas** | Un promedio nunca se podía volver a agregar | Si el resumen guarda suma y conteo, Prolog deduce que el promedio se calcula exacto como suma / conteo (resumen nuevo r6) |
 | **Filtros** | No había filtros («solo Azuay») | «Ventas por mes en Azuay», «en el cantón Cuenca», «en enero», «en 2023»; el sistema decide si el resumen distingue ese valor y aprende nombres nuevos («Sto. Domingo») |
+| **Prueba ciega** | Solo casos escritos por el equipo junto con el sistema | 60 preguntas nuevas, escritas por un modelo de lenguaje sin acceso al código, etiquetadas y guardadas en git antes de ejecutar (ver abajo); la gramática se rehízo para leer la pregunta por piezas y ya no ignora las palabras que no conoce |
 
-Los casos de prueba pasaron de 65 a 120 y las pruebas unitarias de 21 a 33.
+Los casos de prueba pasaron de 65 a 120 (más 60 preguntas ciegas) y las pruebas unitarias de 21 a 38.
 
 ## Arquitectura
 
@@ -56,7 +57,7 @@ responde Prolog.
 2. **Instalar SWI-Prolog** (versión 9 o superior) desde
    https://www.swi-prolog.org/download/stable. En Windows conviene marcar la
    opción del instalador que agrega `swipl` al PATH. Si no se agrega,
-   `iniciar.bat` lo busca en `C:\Program Files\swiplin`. Para comprobar la
+   `iniciar.bat` lo busca en `C:\Program Files\swipl\bin`. Para comprobar la
    instalación: `swipl --version`.
 3. **Instalar Python** 3.10 o superior y las librerías:
    ```
@@ -88,7 +89,7 @@ cerrar su ventana o pulsar `Ctrl+C` y luego `halt.` en la terminal.
 | **Consulta** | Escribir una pregunta en español (por ejemplo «¿Cuánto se vendió por mes y provincia?» o «Venta promedio por cantón en la provincia de Loja») o elegir un ejemplo y pulsar **Consultar**. Prolog interpreta la pregunta (dimensiones, medida y filtros) y muestra cada resumen del catálogo como **Sirve** o **No sirve**, con los motivos, el veredicto de la línea base y el árbol de prueba. |
 | **Catálogo** | Muestra los resúmenes disponibles, las jerarquías (día → mes → año, cantón → provincia → país), qué funciones de agregación se pueden reagregar o calcular (promedio = suma / conteo) y cuántos miembros reales hay en cada nivel. |
 | **Aprendizaje** | Enseñar al sistema un nivel nuevo (por ejemplo `trimestre` en *tiempo*), una relación de jerarquía (`mes` se agrega en `trimestre`), un resumen nuevo (con una o varias funciones) u otro nombre para un valor de los filtros («Sto. Domingo» = «Santo Domingo de los Tsáchilas»). Lo aprendido se guarda en `prolog/aprendido.db` y se conserva al reiniciar el servidor. **Olvidar todo lo aprendido** deja el sistema como al inicio. |
-| **Evaluación** | Ejecuta los 120 casos de prueba en Prolog y muestra las métricas frente a la línea base y la comprobación numérica con los datos del SRI. |
+| **Evaluación** | Ejecuta los 120 casos de prueba y las dos pruebas ciegas en Prolog, y muestra las métricas frente a la línea base y la comprobación numérica con los datos del SRI. |
 
 Ejemplo del ciclo de aprendizaje:
 1. En **Consulta**, preguntar «Ventas por trimestre y provincia». El sistema responde que no conoce el nivel *trimestre*.
@@ -111,7 +112,9 @@ Ejecutar desde la carpeta del proyecto, en este orden:
 python scripts/preparar_datos.py        # 1. datos originales -> prolog/datos_dpa.pl y datos/procesados/*.csv
 python scripts/verificar_exactitud.py   # 2. comprobación numérica -> resultados/exactitud.csv
 swipl pruebas/evaluar.pl                 # 3. casos de prueba vs línea base -> resultados/*.csv
-swipl -g run_tests -t halt pruebas/test_reglas.pl   # 4. 33 pruebas unitarias (plunit)
+swipl pruebas/evaluar_ciegas.pl a        # 4. prueba ciega, conjunto A -> resultados/ciegas_a_*.csv
+swipl pruebas/evaluar_ciegas.pl b        # 5. prueba ciega, conjunto B (validación) -> resultados/ciegas_b_*.csv
+swipl -g run_tests -t halt pruebas/test_reglas.pl   # 6. 38 pruebas unitarias (plunit)
 ```
 
 Resultados obtenidos (120 casos: 18 preguntas × 6 resúmenes con el conocimiento
@@ -133,9 +136,39 @@ las 24 provincias:
 - Calcular el promedio como **suma / conteo** desde r6 da 0 % de error: es la
   medida derivada que Prolog acepta.
 
-**Limitación:** los casos de prueba los diseñó y etiquetó el propio equipo, a
-mano y antes de ejecutar el sistema. El 100 % mide que las reglas cumplen la
-especificación; no mide su desempeño frente a preguntas o catálogos desconocidos.
+### Prueba ciega (versión 2)
+
+Los 120 casos se diseñaron junto con el sistema: el 100 % mide que las reglas
+cumplen la especificación. Para medir el desempeño con preguntas que el sistema
+no había visto, sin usuarios externos disponibles (con aprobación del docente):
+
+1. Se congeló el código (etiqueta git `prueba-ciega`).
+2. Un modelo de lenguaje **sin acceso al código** (solo una descripción de negocio
+   de los datos) escribió 30 preguntas: **conjunto A**
+   (`pruebas/preguntas_ciegas_a.pl`).
+3. Las lecturas y los resúmenes que deberían servir se etiquetaron a mano y se
+   guardaron en git **antes** de ejecutar.
+4. Se ejecutó una vez (`resultados/ciegas_a_antes_*.csv`). Los fallos de la
+   gramática guiaron una corrección; se volvió a congelar (`prueba-ciega-b`).
+5. Otro modelo, con otro rol, escribió 30 preguntas nuevas: **conjunto B**
+   (`pruebas/preguntas_ciegas_b.pl`), etiquetado y guardado antes de ejecutar,
+   y evaluado **una sola vez**. Es la validación.
+
+| Conjunto | Lectura DCG | Fuera de alcance rechazadas | Preguntas bien: Prolog / base | Exactitud Prolog / base | Precisión Prolog | Sensibilidad Prolog / base |
+|---|---|---|---|---|---|---|
+| A, código congelado | 8/25 | 4/5 | 14/30 / 11/30 | 0.817 / 0.761 | 0.719 | 0.489 / 0.106 |
+| A, después de corregir (optimista) | 24/25 | 5/5 | 29/30 / 12/30 | 0.994 / 0.794 | 1.000 | 0.979 / 0.213 |
+| **B, validación** | **19/24** | **6/6** | **26/30 / 11/30** | **0.944 / 0.794** | **1.000** | **0.773 / 0.159** |
+
+Exactitud, precisión y sensibilidad se calculan sobre los pares (pregunta,
+resumen): 180 decisiones por conjunto. Con la lectura correcta (la etiqueta),
+las reglas aciertan 144/144 decisiones en B: los errores que quedan son de
+vocabulario de la gramática («ingresos», «recaudado», «a nivel nacional»,
+«mensualmente», la errata «promedo»). En esos casos el sistema responde que no
+entiende la palabra; no da un «sí» equivocado.
+
+**Limitación:** las preguntas ciegas las escribió un modelo de lenguaje, no
+usuarios reales, y el vocabulario de la gramática sigue siendo reducido.
 
 ## Estructura
 
@@ -150,16 +183,18 @@ prolog/
   reglas.pl         decisión, recursividad, consultas
   linea_base.pl     regla simple para comparar
   explicacion.pl    motivos -> texto en español
-  parser.pl         gramática DCG (texto -> dimensiones y medidas)
+  parser.pl         gramática DCG (texto -> dimensiones, medida y filtros)
   meta.pl           meta-intérprete (árbol de prueba)
   aprendizaje.pl    aprendizaje persistente (library(persistency))
   servidor.pl       servidor HTTP/JSON
 interfaz/app.py     interfaz Streamlit
-pruebas/            casos.pl (120 casos), evaluar.pl, test_reglas.pl (plunit)
+pruebas/            casos.pl (120 casos), evaluar.pl, test_reglas.pl (plunit),
+                    preguntas_ciegas_a.pl y _b.pl, evaluar_ciegas.pl (prueba ciega)
 scripts/            preparar_datos.py, verificar_exactitud.py
 datos/              originales/ (INEC, SRI) y procesados/ (resúmenes calculados)
 resultados/         casos_resultados.csv, metricas.csv, interpretacion.csv,
-                    exactitud.csv, memoria_evaluacion.db (lo aprendido en la evaluación)
+                    exactitud.csv, ciegas_*.csv (prueba ciega),
+                    memoria_evaluacion.db (lo aprendido en la evaluación)
 articulo/           artículo LNCS (.docx) y figuras/ (imágenes de las Fig. 1 y 3)
 documentacion/      FUENTES.md (datos y enlaces), EVIDENCIA.md (características
                     declarativas con archivo:línea), ARTICULO.md (pendientes del
