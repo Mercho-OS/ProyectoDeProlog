@@ -16,10 +16,9 @@ páginas con las referencias, más el anexo de IA, que no cuenta en la extensió
   resultados nuevos: 120 casos, Tabla 1 con r6, Tabla 2 con los predicados
   nuevos, Tabla 3 con la línea base de 86/120, el párrafo de la prueba ciega
   (sección 5) y Tabla 4 con el error del promedio derivado.
-- **Video de funcionamiento:** la nota al pie 1 todavía enlaza el video de la
-  versión 1 (https://youtu.be/mJUq6I2kNJQ). Al grabar el video de la versión 2
-  hay que cambiar el enlace y llenar la columna «Minuto» de la Tabla 2, que
-  ahora tiene «—».
+- **Video de funcionamiento (versión 2):** https://youtu.be/wKaSKCNua-U, enlazado
+  en la nota al pie 1. La columna «Minuto» de la Tabla 2 tiene los minutos de
+  ese video.
 - **Prompts y respuestas del anexo de IA:** `documentacion/ANEXO_IA.md`.
 - **Figuras:** también están como imágenes sueltas en `articulo/figuras/`:
   `arquitectura.png` (Figura 1) e `interfaz.png` (Figura 3, captura de la

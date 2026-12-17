@@ -4,6 +4,8 @@ Proyecto final de **Programación Declarativa (ICC505)**, Universidad del Azuay,
 Integrantes: Hernan Andres Merchan Rodriguez, Alan Daniel Maldonado Correa y Marco Rafael Rojas Vintimilla.
 Versión 2 (mejoras del examen supletorio): Hernan Andres Merchan Rodriguez.
 
+**Video de funcionamiento (versión 2):** https://youtu.be/wKaSKCNua-U
+
 Dado un catálogo de **resúmenes ya preparados** (tablas agregadas de ventas) y una
 **pregunta de negocio en español**, el sistema decide en **SWI-Prolog** si cada
 resumen sirve para responderla y **explica por qué sí o por qué no**. Por ejemplo,
