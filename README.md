@@ -211,8 +211,8 @@ resultados/         casos_resultados.csv, metricas.csv, interpretacion.csv,
                     exactitud.csv, ciegas_*.csv (prueba ciega),
                     memoria_evaluacion.db (lo aprendido en la evaluación)
 articulo/           artículo LNCS (.docx) y figuras/ (imágenes de las Fig. 1 y 3)
-documentacion/      FUENTES.md (datos y enlaces), EVIDENCIA.md (características
-                    declarativas con archivo:línea), ARTICULO.md (pendientes del
+documentacion/      FUENTES.md (datos y enlaces), ANEXO_IA.md (uso de IA), EVIDENCIA.md (características
+                    declarativas con archivo:línea), ARTICULO.md (notas sobre el
                     artículo), diccionario de datos del SRI
 ```
 
